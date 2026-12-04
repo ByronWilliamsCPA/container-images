@@ -5,7 +5,7 @@ metadata:
   schema_version: "1.0"
   description: Scanner and exception policies for the A2 image promotion pipeline
   maintainer: ByronWilliamsCPA/container-images
-  last_updated: "2026-10-19"
+  last_updated: "2026-12-03"
 
 # Vulnerability scanner policy applied by publish-approved-image.yml (A2).
 # scripts/load_scanner_policy.py reads this file at promotion time and
@@ -1856,6 +1856,101 @@ exceptions:
     justification: >-
       linux-libc-dev is a kernel headers package; no kernel code runs inside a container. Severity HIGH.
       Packages: linux-libc-dev. Not reachability-analysed.
+  - image_id: vendor-envoy
+    cve_id: CVE-2026-109518
+    scanner: trivy
+    expires: "2027-01-02"
+    # TODO(owner): no tracking issue exists for vendor-envoy yet; create one and replace issues/0 before merge.
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    justification: >-
+      OS package (apt) in the upstream Ubuntu 22.04 base layer of envoyproxy/envoy v1.39.6; clearing
+      it needs an upstream rebuild. Severity HIGH. Packages: apt, libapt-pkg6.0 2.4.14. Fixed in:
+      2.4.15ubuntu0.1 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index digest). Reachability: not assessed.
+  - image_id: vendor-supabase-gotrue
+    cve_id: CVE-2026-140044
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/56
+    justification: >-
+      OS package (busybox) in the upstream Alpine 3.24.4 base layer of supabase/gotrue v2.199.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: busybox, busybox-binsh,
+      ssl_client 1.37.0-r31. Fixed in: 1.37.0-r32 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index digest).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-gotrue
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/56
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.24.4 base layer; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: libcrypto3, libssl3 3.5.9-r0. Fixed in: 3.5.10-r0 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-03 with Trivy
+      0.70.0, linux/amd64, pinned index digest). Reachability: not assessed.
+  - image_id: vendor-supabase-gotrue
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/56
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.24.4 base layer; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: libcrypto3, libssl3 3.5.9-r0. Fixed in: 3.5.9-r2 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-03 with Trivy
+      0.70.0, linux/amd64, pinned index digest). Reachability: not assessed.
+  - image_id: vendor-supabase-gotrue
+    cve_id: CVE-2026-116587
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/56
+    justification: >-
+      Go dependency statically linked into the GoTrue binary; clearing it needs an upstream release
+      built with the updated module. Severity HIGH. Packages: github.com/go-jose/go-jose/v4 v4.1.4
+      (compiled into /usr/local/bin/auth). Fixed in: 4.1.6 (fix available, upstream image not yet
+      rebuilt at this digest; scanned 2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index
+      digest). Reachability: not assessed.
+  - image_id: vendor-supabase-gotrue
+    cve_id: CVE-2026-78661
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/56
+    justification: >-
+      Go dependency statically linked into the GoTrue binary; clearing it needs an upstream release
+      built with the updated module. Severity HIGH. Packages: golang.org/x/net v0.60.0 (compiled
+      into /usr/local/bin/auth). Fixed in: 0.62.0 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index digest).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-supavisor
+    cve_id: CVE-2026-109518
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      OS package (apt) in the upstream Debian 13.7 base layer of supabase/supavisor 2.10.2; clearing
+      it needs an upstream rebuild. Severity HIGH. Packages: apt, libapt-pkg7.0 3.0.3. Fixed in:
+      3.0.4 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-03 with
+      Trivy 0.70.0, linux/amd64, pinned index digest). Reachability: not assessed.
+  - image_id: vendor-supabase-supavisor
+    cve_id: CVE-2026-124851
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      OS package (zstd) in the upstream Debian 13.7 base layer; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: libzstd1 1.5.7+dfsg-1. Fixed in: 1.5.7+dfsg-1+deb13u1 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-03 with Trivy
+      0.70.0, linux/amd64, pinned index digest). Reachability: not assessed.
+  - image_id: vendor-supabase-supavisor
+    cve_id: CVE-2026-85091
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      OS package (zlib) in the upstream Debian 13.7 base layer; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: zlib1g 1:1.3.dfsg+really1.3.1-1+b1. Fixed in:
+      1:1.3.dfsg+really1.3.1-1+deb13u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index digest). Reachability:
+      not assessed.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:
@@ -1914,3 +2009,16 @@ secret_exceptions:
       False positive: the match is a UI input placeholder string inside a compiled static JS chunk,
       not a service account credential. The chunk name is a build hash and changes on every studio
       re-pin, so a re-pin must re-check this entry.
+  - image_id: vendor-supabase-supavisor
+    rule_id: private-key
+    path: /etc/ssl/private/ssl-cert-snakeoil.key
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      Debian ssl-cert snakeoil key (path unchanged from the 2.9.13 review, still present in 2.10.2
+      at sha256:d78e1ed39b71): generated by the ssl-cert postinst (make-ssl-cert generate-default-
+      snakeoil), publicly known by design and unique to nothing. The earlier review found that
+      Supavisor loads TLS material only from GLOBAL_DOWNSTREAM_CERT_PATH,
+      GLOBAL_DOWNSTREAM_KEY_PATH, DOWNSTREAM_SERVER_ECDSA_CERT and GLOBAL_UPSTREAM_CA_PATH, none
+      with a default; that claim was NOT re-verified against 2.10.2 (not assessed). Precondition:
+      the consuming stack must not point those at the snakeoil files.
