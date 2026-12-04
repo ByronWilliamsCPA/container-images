@@ -780,6 +780,8 @@ images:
   #
   # Pins taken from github.com/supabase/supabase docker/docker-compose.yml as
   # of 2026-10-18; each digest was re-resolved with `crane digest` that day.
+  # Re-pinned 2026-12-03: gotrue v2.199.0, supavisor 2.10.2, envoy v1.39.6 (digests
+  # re-resolved with `crane digest` that day; other entries keep the 2026-10-18 pins).
   # All eleven upstream tags are OCI image indexes carrying linux/amd64 and
   # linux/arm64. Like every other tier, only ONE platform is published
   # (linux/amd64): it is the manifest the Trivy gate and Syft actually inspect
@@ -824,15 +826,15 @@ images:
     upstream:
       registry: docker.io
       name: envoyproxy/envoy
-      # #ASSUME docker.io/envoyproxy/envoy:v1.39.4 is an immutable release tag and the
+      # #ASSUME docker.io/envoyproxy/envoy:v1.39.6 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/envoyproxy/envoy:v1.39.4`; a different value
+      # #VERIFY run `crane digest docker.io/envoyproxy/envoy:v1.39.6`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v1.39.4"
-      digest: "sha256:74bd4eb5629708d3fadca1a5e6b85d208f338d7bb54e06b69565905c5294cc01"
+      tag: "v1.39.6"
+      digest: "sha256:1fde8efee875e4e4f6a39a90fe49d9338e1caacce5762034ef9fb4bbb9ad6aed"
     ghcr:
       name: vendor-envoy
-      tag: "v1.39.4"
+      tag: "v1.39.6"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -852,15 +854,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/gotrue
-      # #ASSUME docker.io/supabase/gotrue:v2.197.0 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/gotrue:v2.199.0 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/gotrue:v2.197.0`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/gotrue:v2.199.0`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v2.197.0"
-      digest: "sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b"
+      tag: "v2.199.0"
+      digest: "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f"
     ghcr:
       name: vendor-supabase-gotrue
-      tag: "v2.197.0"
+      tag: "v2.199.0"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -1076,15 +1078,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/supavisor
-      # #ASSUME docker.io/supabase/supavisor:2.9.13 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/supavisor:2.10.2 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/supavisor:2.9.13`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/supavisor:2.10.2`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "2.9.13"
-      digest: "sha256:07f1a6098ffc04b80263bca4eb5c3e7bd2e03dfd1fc465aa108d7329000a1a4e"
+      tag: "2.10.2"
+      digest: "sha256:f3b520dbbb6cac7963d82a59c853346e69d0fe1d1900128cfe104a1a0b0832cf"
     ghcr:
       name: vendor-supabase-supavisor
-      tag: "2.9.13"
+      tag: "2.10.2"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]

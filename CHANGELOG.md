@@ -50,6 +50,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `publish-approved-image.yml` also honours `ignore_unfixed`, so the unattended
   mirror and the human-approved promotion cannot apply different gates to the
   same catalog entry.
+- Re-pinned three vendor images to newer upstream tags with far fewer fixable
+  findings: `vendor-supabase-gotrue` v2.197.0 to v2.199.0, `vendor-supabase-supavisor`
+  2.9.13 to 2.10.2 and `vendor-envoy` v1.39.4 to v1.39.6 (index digests re-resolved
+  2026-12-03, linux/amd64 present in each). Their lapsed `policies.yaml` exceptions
+  (81 entries, keyed by image id and CVE) were removed per the re-pin rule, since
+  none was reviewed against the new bytes.
 
 ### Fixed
 
