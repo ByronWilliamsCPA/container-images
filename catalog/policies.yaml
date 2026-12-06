@@ -5,7 +5,7 @@ metadata:
   schema_version: "1.0"
   description: Scanner and exception policies for the A2 image promotion pipeline
   maintainer: ByronWilliamsCPA/container-images
-  last_updated: "2026-12-03"
+  last_updated: "2026-12-05"
 
 # Vulnerability scanner policy applied by publish-approved-image.yml (A2).
 # scripts/load_scanner_policy.py reads this file at promotion time and
@@ -1951,6 +1951,76 @@ exceptions:
       1:1.3.dfsg+really1.3.1-1+deb13u1 (fix available, upstream image not yet rebuilt at this
       digest; scanned 2026-12-03 with Trivy 0.70.0, linux/amd64, pinned index digest). Reachability:
       not assessed.
+  - image_id: vendor-supabase-supavisor
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13.7 base layer of supabase/supavisor 2.10.2;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libssl3t64, openssl,
+      openssl-provider-legacy 3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-supavisor
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/62
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13.7 base layer; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: libssl3t64, openssl, openssl-provider-legacy
+      3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-imgproxy
+    cve_id: CVE-2026-109518
+    scanner: trivy
+    expires: "2027-01-02"
+    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    justification: >-
+      OS package (apt) in the upstream Ubuntu 24.04 base layer of darthsim/imgproxy v4.0.18;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: apt, libapt-pkg6.0t64 2.8.3.
+      Fixed in: 2.8.4ubuntu0.1 (fix available, upstream image not yet rebuilt at this digest;
+      scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-imgproxy
+    cve_id: CVE-2026-111943
+    scanner: trivy
+    expires: "2027-01-02"
+    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    justification: >-
+      Go standard library statically linked into the imgproxy binary; clearing it needs an upstream
+      release built with a patched Go toolchain. Severity HIGH. Packages: stdlib v1.27.2 (compiled
+      into /opt/imgproxy/bin/imgproxy). Fixed in: 1.26.10, 1.27.3 (fix available, upstream image
+      not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-imgproxy
+    cve_id: CVE-2026-116587
+    scanner: trivy
+    expires: "2027-01-02"
+    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    justification: >-
+      Go dependency statically linked into the imgproxy binary; clearing it needs an upstream
+      release built with the updated module. Severity HIGH. Packages: github.com/go-jose/go-jose/v4
+      v4.1.4 (compiled into /opt/imgproxy/bin/imgproxy). Fixed in: 4.1.6 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-imgproxy
+    cve_id: CVE-2026-78661
+    scanner: trivy
+    expires: "2027-01-02"
+    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    justification: >-
+      Go dependency statically linked into the imgproxy binary; clearing it needs an upstream
+      release built with the updated module. Severity HIGH. Packages: golang.org/x/net v0.61.0
+      (compiled into /opt/imgproxy/bin/imgproxy). Fixed in: 0.62.0 (fix available, upstream image
+      not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:

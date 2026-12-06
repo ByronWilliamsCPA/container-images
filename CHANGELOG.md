@@ -56,6 +56,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   2026-12-03, linux/amd64 present in each). Their lapsed `policies.yaml` exceptions
   (81 entries, keyed by image id and CVE) were removed per the re-pin rule, since
   none was reviewed against the new bytes.
+- Added time-boxed Trivy exceptions (expiry 2027-01-02) for the fixable HIGH findings
+  that a Trivy 0.70.0 rescan (vuln DB 2026-12-06) still shows on `vendor-imgproxy`
+  v4.0.18 (4 CVEs, tracking issue not yet created) and `vendor-supabase-supavisor`
+  2.10.2 (2 more CVEs). Vendor images with fixable CRITICAL findings are not covered
+  and stay blocked pending an owner decision.
 
 ### Fixed
 
