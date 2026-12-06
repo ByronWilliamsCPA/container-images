@@ -61,6 +61,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   v4.0.18 (4 CVEs, tracking issue not yet created) and `vendor-supabase-supavisor`
   2.10.2 (2 more CVEs). Vendor images with fixable CRITICAL findings are not covered
   and stay blocked pending an owner decision.
+- Re-pinned six more vendor images to the newest upstream tag of the same family
+  (index digests re-resolved 2026-12-05, linux/amd64 present in each):
+  `vendor-supabase-studio` 2026.10.12-sha-3699278 to 2026.11.30-sha-2135b29,
+  `vendor-supabase-edge-runtime` v1.77.4 to v1.81.0, `vendor-supabase-postgres-meta`
+  v0.100.0 to v1.1.0, `vendor-supabase-postgres` 17.6.1.136 to 17.12.0.006,
+  `vendor-supabase-realtime` v2.143.3 to v2.186.0 and `vendor-supabase-storage-api`
+  v1.81.0 to v1.104.3. Their 216 lapsed `policies.yaml` exceptions (211 CVE, 5 secret)
+  were removed per the re-pin rule. `vendor-supabase-edge-runtime` v1.81.0 has no
+  CRITICAL or secret finding left; its 3 fixable HIGH findings carry time-boxed
+  exceptions (expiry 2027-01-02, issue 55). The other five re-pinned images still fail the
+  Trivy 0.70.0 gate (fixable CRITICAL or secret findings) and receive no exceptions.
 
 ### Fixed
 

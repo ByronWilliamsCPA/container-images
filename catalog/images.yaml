@@ -782,6 +782,9 @@ images:
   # of 2026-10-18; each digest was re-resolved with `crane digest` that day.
   # Re-pinned 2026-12-03: gotrue v2.199.0, supavisor 2.10.2, envoy v1.39.6 (digests
   # re-resolved with `crane digest` that day; other entries keep the 2026-10-18 pins).
+  # Re-pinned 2026-12-05: studio 2026.11.30-sha-2135b29, edge-runtime v1.81.0, postgres-meta
+  # v1.1.0, postgres 17.12.0.006, realtime v2.186.0, storage-api v1.104.3 (digests re-resolved
+  # with `crane digest` that day; postgrest and imgproxy keep their earlier pins).
   # All eleven upstream tags are OCI image indexes carrying linux/amd64 and
   # linux/arm64. Like every other tier, only ONE platform is published
   # (linux/amd64): it is the manifest the Trivy gate and Syft actually inspect
@@ -798,15 +801,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/studio
-      # #ASSUME docker.io/supabase/studio:2026.10.12-sha-3699278 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/studio:2026.11.30-sha-2135b29 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/studio:2026.10.12-sha-3699278`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/studio:2026.11.30-sha-2135b29`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "2026.10.12-sha-3699278"
-      digest: "sha256:948770ec467f00e6ae34c35018ef7cb23d7b30eb806b42c2cc0d7bcfdcf8a7a8"
+      tag: "2026.11.30-sha-2135b29"
+      digest: "sha256:4f8a96d736c1bfb5a5459c4027961b40ea5d58c8326cf7ccdd161a8f9a818925"
     ghcr:
       name: vendor-supabase-studio
-      tag: "2026.10.12-sha-3699278"
+      tag: "2026.11.30-sha-2135b29"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -910,15 +913,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/realtime
-      # #ASSUME docker.io/supabase/realtime:v2.143.3 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/realtime:v2.186.0 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/realtime:v2.143.3`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/realtime:v2.186.0`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v2.143.3"
-      digest: "sha256:768b559241dd234c4e8852c5c0f504e598b80f1df2ad4dd78d5486fbed2f17a2"
+      tag: "v2.186.0"
+      digest: "sha256:f0b0d009800fe15393d878da3453d98f4a0696bc55bcb85f37df5316dd2f14ab"
     ghcr:
       name: vendor-supabase-realtime
-      tag: "v2.143.3"
+      tag: "v2.186.0"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -938,15 +941,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/storage-api
-      # #ASSUME docker.io/supabase/storage-api:v1.81.0 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/storage-api:v1.104.3 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/storage-api:v1.81.0`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/storage-api:v1.104.3`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v1.81.0"
-      digest: "sha256:98ffec5d0678803783c30e404c27f4ec65e97efbe014088f2a86b4b8b54b9f54"
+      tag: "v1.104.3"
+      digest: "sha256:99040ad8983ad9f4d9729c46438fe59279ab1c6b972e4f6eca21b34c97a2c996"
     ghcr:
       name: vendor-supabase-storage-api
-      tag: "v1.81.0"
+      tag: "v1.104.3"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -994,15 +997,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/postgres-meta
-      # #ASSUME docker.io/supabase/postgres-meta:v0.100.0 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/postgres-meta:v1.1.0 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/postgres-meta:v0.100.0`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/postgres-meta:v1.1.0`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v0.100.0"
-      digest: "sha256:145325b7e39f8ef4931d6e8cfd3f6f4d655de09d72a2ccc96d9513542c2202bd"
+      tag: "v1.1.0"
+      digest: "sha256:f17802969c3c001c198c2834879b03bb8d0df1e8d4285f89de6d6cf84cc5501c"
     ghcr:
       name: vendor-supabase-postgres-meta
-      tag: "v0.100.0"
+      tag: "v1.1.0"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -1022,15 +1025,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/edge-runtime
-      # #ASSUME docker.io/supabase/edge-runtime:v1.77.4 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/edge-runtime:v1.81.0 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/edge-runtime:v1.77.4`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/edge-runtime:v1.81.0`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "v1.77.4"
-      digest: "sha256:ad45164b7548bf5820ed7be714789c17ac2865edce79a09cfb4c3756c3d365a8"
+      tag: "v1.81.0"
+      digest: "sha256:983aae7961cf5bded37453013831f4764cd00c91c3cde2eb330b8287fa6f7cc3"
     ghcr:
       name: vendor-supabase-edge-runtime
-      tag: "v1.77.4"
+      tag: "v1.81.0"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
@@ -1050,15 +1053,15 @@ images:
     upstream:
       registry: docker.io
       name: supabase/postgres
-      # #ASSUME docker.io/supabase/postgres:17.6.1.136 is an immutable release tag and the
+      # #ASSUME docker.io/supabase/postgres:17.12.0.006 is an immutable release tag and the
       # digest below is the reviewed index for it.
-      # #VERIFY run `crane digest docker.io/supabase/postgres:17.6.1.136`; a different value
+      # #VERIFY run `crane digest docker.io/supabase/postgres:17.12.0.006`; a different value
       # means upstream re-pushed the tag. Re-review before updating the digest.
-      tag: "17.6.1.136"
-      digest: "sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00"
+      tag: "17.12.0.006"
+      digest: "sha256:1fe65f6411963e7aee04b9bbf4dbec784879cf179e447ca54b040454bb01e6a7"
     ghcr:
       name: vendor-supabase-postgres
-      tag: "17.6.1.136"
+      tag: "17.12.0.006"
     platform_compatibility:
       default: linux/amd64
       supported: [linux/amd64]
