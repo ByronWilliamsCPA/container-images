@@ -340,6 +340,1569 @@ exceptions:
       Fixed in: 1:1.2.13.dfsg-1+deb12u1 (fix available, upstream image not yet rebuilt at this
       digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
       2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2025-6020
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      OS package (Linux-PAM) in the upstream Debian 12 base layer of supabase/postgres-meta
+      v1.1.0; clearing it needs an upstream rebuild. Severity HIGH. Packages: libpam-modules,
+      libpam-modules-bin, libpam-runtime, libpam0g 1.5.2-6+deb12u2. Fixed in: 1.5.2-6+deb12u3
+      (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with
+      Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-124851
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      OS package (zstd) in the upstream Debian 12 base layer of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libzstd1 1.5.4+dfsg2-5.
+      Fixed in: 1.5.4+dfsg2-5+deb12u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-85091
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      OS package (zlib) in the upstream Debian 12 base layer of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: zlib1g 1:1.2.13.dfsg-1.
+      Fixed in: 1:1.2.13.dfsg-1+deb12u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-102276
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: brace-expansion 2.0.2 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.10, 3.0.7,
+      2.1.5, 1.1.19 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-102278
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: brace-expansion 2.0.2 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.11, 3.0.8,
+      2.1.6, 1.1.20 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-13149
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: brace-expansion 2.0.2 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.7, 1.1.16,
+      2.1.2 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability:
+      not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-14257
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: brace-expansion 2.0.2 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.8, 3.0.3,
+      2.1.3, 1.1.17 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-69152
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: brace-expansion 2.0.2 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 1.1.18, 2.1.4,
+      3.0.6, 5.0.9 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-137199
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package cross-spawn in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity CRITICAL.
+      Packages: cross-spawn 7.0.6 at /usr/local/lib/node_modules/npm/node_modules/cross-spawn.
+      Fixed in: 7.1.0, 6.0.7 (fix available, upstream image not yet rebuilt at this digest;
+      scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed. CRITICAL accepted by owner decision 2026-12-05
+      pending upstream rebuild; re-check on or before 2027-01-02.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-137197
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package cross-spawn in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: cross-spawn 7.0.6 at /usr/local/lib/node_modules/npm/node_modules/cross-spawn.
+      Fixed in: 7.1.1, 6.0.8 (fix available, upstream image not yet rebuilt at this digest;
+      scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-137198
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package cross-spawn in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: cross-spawn 7.0.6 at /usr/local/lib/node_modules/npm/node_modules/cross-spawn.
+      Fixed in: 7.1.0, 6.0.7 (fix available, upstream image not yet rebuilt at this digest;
+      scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-13676
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 4.0.1, 3.1.3, 2.4.2 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-16221
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 2.4.3, 3.1.4, 4.1.1 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-18446
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 2.4.4, 3.1.5, 4.1.2 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-6321
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 3.1.1, 2.4.1 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-6322
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 3.1.2, 2.4.1 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-75975
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 2.4.5, 3.1.6, 4.1.3 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-76172
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 2.4.5, 3.1.6, 4.1.3 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-84292
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fast-uri in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fast-uri 2.4.0 at
+      /usr/src/app/node_modules/fast-uri; 3.0.6 at
+      /usr/src/app/node_modules/ajv/node_modules/fast-uri. Fixed in: 2.4.6, 3.1.7, 4.1.4 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-25223
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fastify in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fastify 4.29.1 at
+      /usr/src/app/node_modules/fastify. Fixed in: 5.7.2 (the fixed release is a different
+      major version than installed; fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-76169
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fastify in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fastify 4.29.1 at
+      /usr/src/app/node_modules/fastify. Fixed in: 5.12.2 (the fixed release is a different
+      major version than installed; fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-84428
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fastify in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fastify 4.29.1 at
+      /usr/src/app/node_modules/fastify. Fixed in: 5.12.2 (the fixed release is a different
+      major version than installed; fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-84469
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fastify in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fastify 4.29.1 at
+      /usr/src/app/node_modules/fastify. Fixed in: 5.12.2 (the fixed release is a different
+      major version than installed; fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-84504
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package fastify in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: fastify 4.29.1 at
+      /usr/src/app/node_modules/fastify. Fixed in: 5.12.2 (the fixed release is a different
+      major version than installed; fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-47219
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package find-my-way in an application dependency of supabase/postgres-meta
+      v1.1.0; clearing it needs an upstream rebuild. Severity HIGH. Packages: find-my-way
+      8.2.2 at /usr/src/app/node_modules/find-my-way. Fixed in: 9.7.0 (the fixed release is a
+      different major version than installed; fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-69192
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package ip-address in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: ip-address 10.1.0 at /usr/local/lib/node_modules/npm/node_modules/ip-address.
+      Fixed in: 10.3.1 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-9496
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package pacote in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: pacote 19.0.2 at /usr/local/lib/node_modules/npm/node_modules/pacote; 20.0.1
+      at
+      /usr/local/lib/node_modules/npm/node_modules/@npmcli/metavuln-calculator/node_modules/pacote.
+      Fixed in: 21.5.1 (the fixed release is a different major version than installed; fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-33671
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package picomatch in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: picomatch 4.0.3 at /usr/local/lib/node_modules/npm/node_modules/picomatch.
+      Fixed in: 4.0.4, 3.0.2, 2.3.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-102992
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package piscina in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity CRITICAL. Packages: piscina 5.3.0 at
+      /usr/src/app/node_modules/piscina. Fixed in: 5.3.2, 4.9.4, 6.0.0-rc.5 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+      CRITICAL accepted by owner decision 2026-12-05 pending upstream rebuild; re-check on or
+      before 2027-01-02.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-90711
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package proxy-addr in an application dependency of supabase/postgres-meta
+      v1.1.0; clearing it needs an upstream rebuild. Severity CRITICAL. Packages: proxy-addr
+      2.0.7 at /usr/src/app/node_modules/proxy-addr. Fixed in: 2.0.8 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed. CRITICAL accepted
+      by owner decision 2026-12-05 pending upstream rebuild; re-check on or before 2027-01-02.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-48815
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package sigstore in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: sigstore 3.1.0 at /usr/local/lib/node_modules/npm/node_modules/sigstore. Fixed
+      in: 4.1.1 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140229
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140230
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140231
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140234
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140235
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140236
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140238
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140239
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140240
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.2 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140241
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140242
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      7.5.24 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability:
+      not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140244
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140245
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140246
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140247
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140248
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140249
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140250
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140251
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-140252
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/postgres-meta v1.1.0; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-104848
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tinypool in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity CRITICAL. Packages: tinypool 2.1.0 at
+      /usr/src/app/node_modules/oxfmt/node_modules/tinypool. Fixed in: 2.1.1 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+      CRITICAL accepted by owner decision 2026-12-05 pending upstream rebuild; re-check on or
+      before 2027-01-02.
+  - image_id: vendor-supabase-postgres-meta
+    cve_id: CVE-2026-104849
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/57
+    justification: >-
+      Node.js package tinypool in an application dependency of supabase/postgres-meta v1.1.0;
+      clearing it needs an upstream rebuild. Severity CRITICAL. Packages: tinypool 2.1.0 at
+      /usr/src/app/node_modules/oxfmt/node_modules/tinypool. Fixed in: 2.1.2 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+      CRITICAL accepted by owner decision 2026-12-05 pending upstream rebuild; re-check on or
+      before 2027-01-02.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140044
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      OS package (busybox) in the upstream Alpine 3.24.4 base layer of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: busybox,
+      busybox-binsh, ssl_client 1.37.0-r31. Fixed in: 1.37.0-r32 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.24.4 base layer of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: libcrypto3,
+      libssl3 3.5.9-r0. Fixed in: 3.5.10-r0 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.24.4 base layer of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: libcrypto3,
+      libssl3 3.5.9-r0. Fixed in: 3.5.9-r2 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-101916
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package @grpc/grpc-js in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: @grpc/grpc-js
+      1.14.4 at /app/node_modules/@grpc/grpc-js. Fixed in: 1.13.6, 1.14.5 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-59892
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package @opentelemetry/propagator-jaeger in an application dependency of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: @opentelemetry/propagator-jaeger 2.8.0 at
+      /app/node_modules/@platformatic/telemetry/node_modules/@opentelemetry/propagator-jaeger.
+      Fixed in: 2.9.0 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-102276
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package brace-expansion in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      brace-expansion 2.1.2 at /app/node_modules/brace-expansion; 5.0.8 at
+      /app/node_modules/@fastify/otel/node_modules/brace-expansion; 5.0.9 at
+      /app/node_modules/glob/node_modules/brace-expansion. Fixed in: 5.0.10, 3.0.7, 2.1.5,
+      1.1.19 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability:
+      not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-102278
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package brace-expansion in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      brace-expansion 2.1.2 at /app/node_modules/brace-expansion; 5.0.8 at
+      /app/node_modules/@fastify/otel/node_modules/brace-expansion; 5.0.9 at
+      /app/node_modules/glob/node_modules/brace-expansion. Fixed in: 5.0.11, 3.0.8, 2.1.6,
+      1.1.20 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability:
+      not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-14257
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package brace-expansion in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      brace-expansion 2.1.2 at /app/node_modules/brace-expansion. Fixed in: 5.0.8, 3.0.3,
+      2.1.3, 1.1.17 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-69152
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package brace-expansion in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      brace-expansion 2.1.2 at /app/node_modules/brace-expansion; 5.0.8 at
+      /app/node_modules/@fastify/otel/node_modules/brace-expansion. Fixed in: 1.1.18, 2.1.4,
+      3.0.6, 5.0.9 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-137199
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package cross-spawn in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity CRITICAL. Packages:
+      cross-spawn 7.0.6 at /app/node_modules/cross-spawn. Fixed in: 7.1.0, 6.0.7 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed. CRITICAL accepted by owner decision 2026-12-05 pending upstream rebuild;
+      re-check on or before 2027-01-02.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-137197
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package cross-spawn in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: cross-spawn
+      7.0.6 at /app/node_modules/cross-spawn. Fixed in: 7.1.1, 6.0.8 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-137198
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package cross-spawn in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: cross-spawn
+      7.0.6 at /app/node_modules/cross-spawn. Fixed in: 7.1.0, 6.0.7 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-69192
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package ip-address in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages: ip-address
+      10.2.0 at /app/node_modules/ip-address. Fixed in: 10.3.1 (fix available, upstream image
+      not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-116576
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package systeminformation in an application dependency of supabase/storage-api
+      v1.104.3; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      systeminformation 5.33.0 at /app/node_modules/systeminformation. Fixed in: 5.33.16 (fix
+      available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140229
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140230
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140231
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140234
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140235
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140236
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140238
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140239
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140240
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.2 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140241
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140242
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      7.5.24 (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability:
+      not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140244
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140245
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140246
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140247
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140248
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140249
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140250
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140251
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140252
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package tar in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: tar 7.5.22 at /usr/local/lib/node_modules/npm/node_modules/tar. Fixed in:
+      8.0.0 (the fixed release is a different major version than installed; fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-109383
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: undici 6.29.0 at /usr/local/lib/node_modules/npm/node_modules/undici. Fixed
+      in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-109869
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: undici 6.29.0 at /usr/local/lib/node_modules/npm/node_modules/undici. Fixed
+      in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-87018
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/storage-api v1.104.3; clearing it needs an upstream rebuild. Severity HIGH.
+      Packages: undici 6.29.0 at /usr/local/lib/node_modules/npm/node_modules/undici. Fixed
+      in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-storage-api
+    cve_id: CVE-2026-140009
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/60
+    justification: >-
+      Node.js package ws in an application dependency of supabase/storage-api v1.104.3;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: ws 8.21.1 at
+      /app/node_modules/ws. Fixed in: 5.2.8, 6.2.7, 7.5.14, 8.23.0 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres
+    cve_id: CVE-2026-140044
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/58
+    justification: >-
+      OS package (busybox) in the upstream Alpine 3.23.8 base layer of supabase/postgres
+      17.12.0.006; clearing it needs an upstream rebuild. Severity HIGH. Packages: busybox,
+      busybox-binsh, ssl_client 1.37.0-r30. Fixed in: 1.37.0-r31 (fix available, upstream
+      image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/58
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.23.8 base layer of supabase/postgres
+      17.12.0.006; clearing it needs an upstream rebuild. Severity HIGH. Packages: libcrypto3,
+      libssl3 3.5.9-r0. Fixed in: 3.5.10-r0 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-postgres
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/58
+    justification: >-
+      OS package (OpenSSL) in the upstream Alpine 3.23.8 base layer of supabase/postgres
+      17.12.0.006; clearing it needs an upstream rebuild. Severity HIGH. Packages: libcrypto3,
+      libssl3 3.5.9-r0. Fixed in: 3.5.10-r0 (fix available, upstream image not yet rebuilt at
+      this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-realtime
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13 base layer of supabase/realtime v2.186.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libssl3t64, openssl,
+      openssl-provider-legacy 3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-realtime
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13 base layer of supabase/realtime v2.186.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libssl3t64, openssl,
+      openssl-provider-legacy 3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-realtime
+    cve_id: CVE-2026-124851
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      OS package (zstd) in the upstream Debian 13 base layer of supabase/realtime v2.186.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libzstd1 1.5.7+dfsg-1.
+      Fixed in: 1.5.7+dfsg-1+deb13u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-107494
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13 base layer of supabase/studio
+      2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      libssl3t64, openssl, openssl-provider-legacy 3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1
+      (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with
+      Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-124709
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      OS package (OpenSSL) in the upstream Debian 13 base layer of supabase/studio
+      2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      libssl3t64, openssl, openssl-provider-legacy 3.5.9-1~deb13u1. Fixed in: 3.5.10-1~deb13u1
+      (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with
+      Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-124851
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      OS package (zstd) in the upstream Debian 13 base layer of supabase/studio
+      2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity HIGH. Packages:
+      libzstd1 1.5.7+dfsg-1. Fixed in: 1.5.7+dfsg-1+deb13u1 (fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-102276
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: brace-expansion 5.0.9 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.10, 3.0.7,
+      2.1.5, 1.1.19 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-102278
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package brace-expansion in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: brace-expansion 5.0.9 at
+      /usr/local/lib/node_modules/npm/node_modules/brace-expansion. Fixed in: 5.0.11, 3.0.8,
+      2.1.6, 1.1.20 (fix available, upstream image not yet rebuilt at this digest; scanned
+      2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06).
+      Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140229
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140230
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140231
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140234
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140235
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140236
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140238
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140239
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140240
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.2 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140241
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140242
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 7.5.24 (fix available,
+      upstream image not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140244
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140245
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140246
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140247
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140248
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140249
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140250
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140251
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-140252
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package tar in the globally installed pnpm CLI and the npm CLI bundled with the
+      Node base image of supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream
+      rebuild. Severity HIGH. Packages: tar 7.5.22 at
+      /usr/local/lib/node_modules/npm/node_modules/tar; 7.5.23 at
+      /usr/local/lib/node_modules/pnpm/dist/node_modules/tar. Fixed in: 8.0.0 (the fixed
+      release is a different major version than installed; fix available, upstream image not
+      yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-109383
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: undici 6.28.0 at /usr/local/lib/node_modules/npm/node_modules/undici.
+      Fixed in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-109869
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: undici 6.28.0 at /usr/local/lib/node_modules/npm/node_modules/undici.
+      Fixed in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-19534
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: undici 6.28.0 at /usr/local/lib/node_modules/npm/node_modules/undici.
+      Fixed in: 6.28.1, 7.29.1, 8.10.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-studio
+    cve_id: CVE-2026-87018
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      Node.js package undici in the npm CLI bundled with the Node base image of
+      supabase/studio 2026.11.30-sha-2135b29; clearing it needs an upstream rebuild. Severity
+      HIGH. Packages: undici 6.28.0 at /usr/local/lib/node_modules/npm/node_modules/undici.
+      Fixed in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:

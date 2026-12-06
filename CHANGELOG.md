@@ -60,7 +60,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   that a Trivy 0.70.0 rescan (vuln DB 2026-12-06) still shows on `vendor-imgproxy`
   v4.0.18 (4 CVEs, tracking issue not yet created) and `vendor-supabase-supavisor`
   2.10.2 (2 more CVEs). Vendor images with fixable CRITICAL findings are not covered
-  and stay blocked pending an owner decision.
+  and stay blocked pending an owner decision (superseded for the five re-pinned supabase
+  images by the owner-decision bullet below).
 - Re-pinned six more vendor images to the newest upstream tag of the same family
   (index digests re-resolved 2026-12-05, linux/amd64 present in each):
   `vendor-supabase-studio` 2026.10.12-sha-3699278 to 2026.11.30-sha-2135b29,
@@ -71,7 +72,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   were removed per the re-pin rule. `vendor-supabase-edge-runtime` v1.81.0 has no
   CRITICAL or secret finding left; its 3 fixable HIGH findings carry time-boxed
   exceptions (expiry 2027-01-02, issue 55). The other five re-pinned images still fail the
-  Trivy 0.70.0 gate (fixable CRITICAL or secret findings) and receive no exceptions.
+  Trivy 0.70.0 gate (fixable CRITICAL or secret findings); see the next bullet.
+- Added time-boxed exceptions (all expiring 2027-01-02) so that all 11 vendor images pass
+  the Trivy 0.70.0 gate (vuln DB 2026-12-06, linux/amd64), by owner decision 2026-12-05
+  because upstream has not shipped fixed images yet. `vendor-supabase-postgres-meta`
+  v1.1.0 (53 CVEs, 5 CRITICAL, issue 57), `vendor-supabase-storage-api` v1.104.3
+  (38 CVEs, 1 CRITICAL, issue 60), `vendor-supabase-postgres` 17.12.0.006 (3 CVEs, issue 58),
+  `vendor-supabase-realtime` v2.186.0 (3 CVEs, issue 59) and `vendor-supabase-studio`
+  2026.11.30-sha-2135b29 (29 CVEs, issue 61). Five secret findings were inspected first
+  and excepted one rule and one path each: the libcamera signing key in the postgres Nix
+  store (public in NixOS/nixpkgs), the three gen_rpc 4.0.3 test keys in realtime (public
+  in emqx/gen_rpc) and a placeholder string in a minified Studio bundle. The six CRITICAL
+  exceptions are explicitly marked as owner-accepted; re-check them on or before 2027-01-02.
 
 ### Fixed
 
