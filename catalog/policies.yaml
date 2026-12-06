@@ -356,3 +356,81 @@ secret_exceptions:
       GLOBAL_DOWNSTREAM_KEY_PATH, DOWNSTREAM_SERVER_ECDSA_CERT and GLOBAL_UPSTREAM_CA_PATH, none
       with a default; that claim was NOT re-verified against 2.10.2 (not assessed). Precondition:
       the consuming stack must not point those at the snakeoil files.
+  - image_id: vendor-supabase-postgres
+    rule_id: private-key
+    path: /nix/store/2ryvqnw8g2lcrvij4hqlm1ihflw2x3hd-ipa-priv-key.pem
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/58
+    justification: >-
+      Public libcamera IPA-module signing key shipped inside a Nix store path, not a credential of
+      this image. Reviewed 2026-12-05 on supabase/postgres 17.12.0.006 (linux/amd64, extracted
+      without printing it): one unencrypted PKCS#8 PRIVATE KEY PEM block, 1704 bytes, and its git
+      blob id (b5b5b17ba0d0c798ea0773dd60615b16c29ec7aa) is identical to pkgs/by-name/li/libcamera/
+      ipa-priv-key.pem committed in NixOS/nixpkgs, which nixpkgs installs with `install -D
+      ${./ipa-priv-key.pem} src/ipa-priv-key.pem` and documents as a static key used for
+      reproducible builds (it signs libcamera IPA modules at build time). A key published in a
+      public repository cannot authenticate anything private. Not assessed: whether PostgreSQL or
+      any extension in the image loads libcamera at runtime. Precondition: never reuse this key
+      to sign or authenticate anything.
+  - image_id: vendor-supabase-realtime
+    rule_id: private-key
+    path: /app/lib/gen_rpc-4.0.3/priv/ssl/ca.key.pem
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      Test CA key published with the gen_rpc 4.0.3 dependency, not a credential of this image.
+      Reviewed 2026-12-05 on supabase/realtime v2.186.0 (linux/amd64, extracted without printing
+      it): one unencrypted RSA PRIVATE KEY PEM block, 1675 bytes, under the dependency's priv/ssl
+      directory; its git blob id (009ca54841b00ac09d604e83699a4efeaec3867c) is identical to
+      priv/ssl/ca.key.pem at tag 4.0.3 of emqx/gen_rpc, which is the tag mix.exs of realtime
+      v2.186.0 pins. Realtime config/runtime.exs enables gen_rpc TLS only when
+      GEN_RPC_SSL_SERVER_PORT is set and then reads the certificate, key and CA from
+      GEN_RPC_CERTFILE, GEN_RPC_KEYFILE and GEN_RPC_CACERTFILE with no default; otherwise it uses
+      the plain TCP driver. No GEN_RPC variable is set anywhere in this repository. Precondition:
+      the consuming stack must not point those variables at the files under
+      /app/lib/gen_rpc-4.0.3/priv/ssl, because this CA key is public.
+  - image_id: vendor-supabase-realtime
+    rule_id: private-key
+    path: /app/lib/gen_rpc-4.0.3/priv/ssl/gen_rpc_master@127.0.0.1.key.pem
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      Test node key published with the gen_rpc 4.0.3 dependency, not a credential of this image.
+      Reviewed 2026-12-05 on supabase/realtime v2.186.0 (linux/amd64, extracted without printing
+      it): one unencrypted RSA PRIVATE KEY PEM block, 1679 bytes, under the dependency's priv/ssl
+      directory; its git blob id (8036a16bec6fdadcd1818a51b99d1f3cf77fd276) is identical to
+      priv/ssl/gen_rpc_master@127.0.0.1.key.pem at tag 4.0.3 of emqx/gen_rpc. Realtime reads
+      gen_rpc TLS material only from GEN_RPC_CERTFILE, GEN_RPC_KEYFILE and GEN_RPC_CACERTFILE, and
+      only when GEN_RPC_SSL_SERVER_PORT is set (default driver is plain TCP); none is set in this
+      repository. Precondition: the consuming stack must not point those variables at the files
+      under /app/lib/gen_rpc-4.0.3/priv/ssl.
+  - image_id: vendor-supabase-realtime
+    rule_id: private-key
+    path: /app/lib/gen_rpc-4.0.3/priv/ssl/gen_rpc_slave@127.0.0.1.key.pem
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/59
+    justification: >-
+      Test node key published with the gen_rpc 4.0.3 dependency, not a credential of this image.
+      Reviewed 2026-12-05 on supabase/realtime v2.186.0 (linux/amd64, extracted without printing
+      it): one unencrypted RSA PRIVATE KEY PEM block, 1679 bytes, under the dependency's priv/ssl
+      directory; its git blob id (1fdb0d1ff75beb79e42ec4075e7decd1a641f679) is identical to
+      priv/ssl/gen_rpc_slave@127.0.0.1.key.pem at tag 4.0.3 of emqx/gen_rpc. Realtime reads
+      gen_rpc TLS material only from GEN_RPC_CERTFILE, GEN_RPC_KEYFILE and GEN_RPC_CACERTFILE, and
+      only when GEN_RPC_SSL_SERVER_PORT is set (default driver is plain TCP); none is set in this
+      repository. Precondition: the consuming stack must not point those variables at the files
+      under /app/lib/gen_rpc-4.0.3/priv/ssl.
+  - image_id: vendor-supabase-studio
+    rule_id: gcp-service-account
+    path: /app/apps/studio/.output/public/assets/PipelineDestinationSelection-Bmuk8f0h.js
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/61
+    justification: >-
+      False positive on a UI placeholder string, not a credential. Reviewed 2026-12-05 on
+      supabase/studio 2026.11.30-sha-2135b29 (linux/amd64, file extracted and inspected
+      structurally, never printed): the minified 106 KB Studio bundle contains the literal
+      `{"type": "service_account", "project_id": "...", ...}` as the placeholder of the BigQuery
+      destination textarea in the pipeline form, plus a PEM header and footer around an
+      ellipsis as the placeholder of a private-key textarea. The file has no client_email or
+      gserviceaccount.com value, no base64 run of 200 or more characters, and its other
+      service_account hits are field names (service_account_key). The asset name carries a
+      content hash, so a re-pin must re-review this path.
