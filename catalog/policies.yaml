@@ -306,6 +306,40 @@ exceptions:
       (compiled into /opt/imgproxy/bin/imgproxy). Fixed in: 0.62.0 (fix available, upstream image
       not yet rebuilt at this digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned
       index digest, vuln DB 2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-edge-runtime
+    cve_id: CVE-2025-6020
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/55
+    justification: >-
+      OS package (Linux-PAM) in the upstream Debian 12 base layer of supabase/edge-runtime
+      v1.81.0; clearing it needs an upstream rebuild. Severity HIGH. Packages: libpam-modules,
+      libpam-modules-bin, libpam-runtime, libpam0g 1.5.2-6+deb12u2. Fixed in: 1.5.2-6+deb12u3
+      (fix available, upstream image not yet rebuilt at this digest; scanned 2026-12-05 with
+      Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-06). Reachability: not
+      assessed.
+  - image_id: vendor-supabase-edge-runtime
+    cve_id: CVE-2026-124851
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/55
+    justification: >-
+      OS package (zstd) in the upstream Debian 12 base layer of supabase/edge-runtime v1.81.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: libzstd1 1.5.4+dfsg2-5.
+      Fixed in: 1.5.4+dfsg2-5+deb12u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
+  - image_id: vendor-supabase-edge-runtime
+    cve_id: CVE-2026-85091
+    scanner: trivy
+    expires: "2027-01-02"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/55
+    justification: >-
+      OS package (zlib) in the upstream Debian 12 base layer of supabase/edge-runtime v1.81.0;
+      clearing it needs an upstream rebuild. Severity HIGH. Packages: zlib1g 1:1.2.13.dfsg-1.
+      Fixed in: 1:1.2.13.dfsg-1+deb12u1 (fix available, upstream image not yet rebuilt at this
+      digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-06). Reachability: not assessed.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:
