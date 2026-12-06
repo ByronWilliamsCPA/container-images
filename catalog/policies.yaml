@@ -145,8 +145,7 @@ exceptions:
     cve_id: CVE-2026-109518
     scanner: trivy
     expires: "2027-01-02"
-    # TODO(owner): no tracking issue exists for vendor-envoy yet; create one and replace issues/0 before merge.
-    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/77
     justification: >-
       OS package (apt) in the upstream Ubuntu 22.04 base layer of envoyproxy/envoy v1.39.6; clearing
       it needs an upstream rebuild. Severity HIGH. Packages: apt, libapt-pkg6.0 2.4.14. Fixed in:
@@ -262,8 +261,7 @@ exceptions:
     cve_id: CVE-2026-109518
     scanner: trivy
     expires: "2027-01-02"
-    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
-    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/78
     justification: >-
       OS package (apt) in the upstream Ubuntu 24.04 base layer of darthsim/imgproxy v4.0.18;
       clearing it needs an upstream rebuild. Severity HIGH. Packages: apt, libapt-pkg6.0t64 2.8.3.
@@ -274,8 +272,7 @@ exceptions:
     cve_id: CVE-2026-111943
     scanner: trivy
     expires: "2027-01-02"
-    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
-    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/78
     justification: >-
       Go standard library statically linked into the imgproxy binary; clearing it needs an upstream
       release built with a patched Go toolchain. Severity HIGH. Packages: stdlib v1.27.2 (compiled
@@ -286,8 +283,7 @@ exceptions:
     cve_id: CVE-2026-116587
     scanner: trivy
     expires: "2027-01-02"
-    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
-    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/78
     justification: >-
       Go dependency statically linked into the imgproxy binary; clearing it needs an upstream
       release built with the updated module. Severity HIGH. Packages: github.com/go-jose/go-jose/v4
@@ -298,8 +294,7 @@ exceptions:
     cve_id: CVE-2026-78661
     scanner: trivy
     expires: "2027-01-02"
-    # TODO(owner): no tracking issue exists for vendor-imgproxy yet; create one and replace issues/0 before merge.
-    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/0
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/78
     justification: >-
       Go dependency statically linked into the imgproxy binary; clearing it needs an upstream
       release built with the updated module. Severity HIGH. Packages: golang.org/x/net v0.61.0
