@@ -68,17 +68,17 @@ not mirrored.
 
 | Image | Tag | Upstream |
 | --- | --- | --- |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-studio` | `2026.10.12-sha-3699278` | `supabase/studio` |
-| `ghcr.io/byronwilliamscpa/vendor-envoy` | `v1.39.4` | `envoyproxy/envoy` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-gotrue` | `v2.197.0` | `supabase/gotrue` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-studio` | `2026.11.30-sha-2135b29` | `supabase/studio` |
+| `ghcr.io/byronwilliamscpa/vendor-envoy` | `v1.39.6` | `envoyproxy/envoy` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-gotrue` | `v2.199.0` | `supabase/gotrue` |
 | `ghcr.io/byronwilliamscpa/vendor-postgrest` | `v14.18` | `postgrest/postgrest` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-realtime` | `v2.143.3` | `supabase/realtime` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-storage-api` | `v1.81.0` | `supabase/storage-api` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-realtime` | `v2.186.0` | `supabase/realtime` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-storage-api` | `v1.104.3` | `supabase/storage-api` |
 | `ghcr.io/byronwilliamscpa/vendor-imgproxy` | `v4.0.18` | `darthsim/imgproxy` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-postgres-meta` | `v0.100.0` | `supabase/postgres-meta` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-edge-runtime` | `v1.77.4` | `supabase/edge-runtime` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-postgres` | `17.6.1.136` | `supabase/postgres` |
-| `ghcr.io/byronwilliamscpa/vendor-supabase-supavisor` | `2.9.13` | `supabase/supavisor` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-postgres-meta` | `v1.1.0` | `supabase/postgres-meta` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-edge-runtime` | `v1.81.0` | `supabase/edge-runtime` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-postgres` | `17.12.0.006` | `supabase/postgres` |
+| `ghcr.io/byronwilliamscpa/vendor-supabase-supavisor` | `2.10.2` | `supabase/supavisor` |
 
 ## Usage
 
@@ -87,7 +87,7 @@ No authentication required:
 ```bash
 docker pull ghcr.io/byronwilliamscpa/dhi-postgres:16-debian13
 docker pull ghcr.io/byronwilliamscpa/distroless-python3:latest
-docker pull ghcr.io/byronwilliamscpa/vendor-supabase-gotrue:v2.197.0
+docker pull ghcr.io/byronwilliamscpa/vendor-supabase-gotrue:v2.199.0
 ```
 
 In a Dockerfile:
