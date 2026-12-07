@@ -20,16 +20,13 @@ equivalents. All carry CIS compliance hardening; many carry FIPS and STIG as wel
 | Image | Tag | Use for |
 | --- | --- | --- |
 | `ghcr.io/byronwilliamscpa/dhi-postgres` | `16-debian13` | PostgreSQL 16 |
-| `ghcr.io/byronwilliamscpa/dhi-postgres` | `14-debian13` | PostgreSQL 14 |
 | `ghcr.io/byronwilliamscpa/dhi-redis` | `7-debian13` | Redis 7 |
 | `ghcr.io/byronwilliamscpa/dhi-python` | `3.12-debian13` | Python 3.12 base |
 | `ghcr.io/byronwilliamscpa/dhi-python` | `3.11-debian13` | Python 3.11 base |
 | `ghcr.io/byronwilliamscpa/dhi-node` | `24-debian13` | Node.js 24 |
 | `ghcr.io/byronwilliamscpa/dhi-node` | `22-debian13` | Node.js 22 |
 | `ghcr.io/byronwilliamscpa/dhi-nginx` | `1.26-debian13` | nginx 1.26 stable (ELS) |
-| `ghcr.io/byronwilliamscpa/dhi-nginx` | `1.27-debian12` | nginx 1.27 mainline |
 | `ghcr.io/byronwilliamscpa/dhi-traefik` | `3.6-debian13` | Traefik 3.6 |
-| `ghcr.io/byronwilliamscpa/dhi-traefik` | `3.5-debian13` | Traefik 3.5 |
 | `ghcr.io/byronwilliamscpa/dhi-grafana` | `12.3-debian13` | Grafana 12.3 |
 | `ghcr.io/byronwilliamscpa/dhi-grafana` | `11.6-debian13` | Grafana 11.6 |
 | `ghcr.io/byronwilliamscpa/dhi-prometheus` | `3.8-debian13` | Prometheus 3.8 |
@@ -51,8 +48,6 @@ manager. Best used as the final stage in multi-stage builds.
 
 | Image | Tag | Use for |
 | --- | --- | --- |
-| `ghcr.io/byronwilliamscpa/distroless-python3` | `latest` | Python 3 production runtime |
-| `ghcr.io/byronwilliamscpa/distroless-nodejs20` | `latest` | Node.js 20 production runtime |
 | `ghcr.io/byronwilliamscpa/distroless-static` | `latest` | Static binaries (Go, Rust) |
 
 ### Vendor images (`vendor-*`)
@@ -88,17 +83,17 @@ No authentication required:
 
 ```bash
 docker pull ghcr.io/byronwilliamscpa/dhi-postgres:16-debian13
-docker pull ghcr.io/byronwilliamscpa/distroless-python3:latest
+docker pull ghcr.io/byronwilliamscpa/distroless-static:latest
 docker pull ghcr.io/byronwilliamscpa/vendor-supabase-gotrue:v2.199.0
 ```
 
 In a Dockerfile:
 
 ```dockerfile
-FROM ghcr.io/byronwilliamscpa/dhi-python:3.12-debian13 AS build
+FROM ghcr.io/byronwilliamscpa/dhi-node:22-debian13-dev AS build
 # ... build steps ...
 
-FROM ghcr.io/byronwilliamscpa/distroless-python3:latest
+FROM ghcr.io/byronwilliamscpa/dhi-node:22-debian13
 COPY --from=build /app /app
 ```
 

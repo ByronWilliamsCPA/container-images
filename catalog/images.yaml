@@ -88,26 +88,6 @@ images:
       supported: [linux/amd64]
     notes: "Primary PostgreSQL base; used by authentik, infisical, mission-control"
 
-  - id: dhi-postgres-14
-    display_name: "DHI PostgreSQL 14"
-    source_tier: primary
-    criticality: high
-    classification_status: classified
-    disposition: mirror_only
-    image_modification:
-      strategy: mirror_only
-    upstream:
-      registry: dhi.io
-      name: postgres
-      tag: "14-debian13"
-    ghcr:
-      name: dhi-postgres
-      tag: "14-debian13"
-    platform_compatibility:
-      default: linux/amd64
-      supported: [linux/amd64]
-    notes: "Legacy PostgreSQL 14; retained for services pinned to PG14"
-
   - id: dhi-redis-7
     display_name: "DHI Redis 7"
     source_tier: primary
@@ -307,28 +287,6 @@ images:
   # Web Servers / Proxies
   # ---------------------------------------------------------------------------
 
-  - id: dhi-nginx-127
-    display_name: "DHI nginx 1.27"
-    source_tier: primary
-    criticality: high
-    classification_status: classified
-    disposition: mirror_only
-    image_modification:
-      strategy: mirror_only
-    upstream:
-      registry: dhi.io
-      name: nginx
-      # nginx 1.27 is debian12-only on DHI; switch once debian13 is published.
-      # #ASSUME: DHI will publish nginx 1.27 on debian13 once mainline stabilizes.
-      # #VERIFY: switch tag to 1.27-debian13 when available.
-      tag: "1.27"
-    ghcr:
-      name: dhi-nginx
-      tag: "1.27-debian12"
-    platform_compatibility:
-      default: linux/amd64
-      supported: [linux/amd64]
-
   - id: dhi-nginx-126
     display_name: "DHI nginx 1.26"
     source_tier: primary
@@ -393,26 +351,6 @@ images:
       default: linux/amd64
       supported: [linux/amd64]
     notes: "Control-plane proxy; changing requires immediate drift scan"
-
-  - id: dhi-traefik-35
-    display_name: "DHI Traefik 3.5"
-    source_tier: primary
-    criticality: critical
-    classification_status: classified
-    disposition: mirror_only
-    image_modification:
-      strategy: mirror_only
-    upstream:
-      registry: dhi.io
-      name: traefik
-      tag: "3.5-debian13"
-    ghcr:
-      name: dhi-traefik
-      tag: "3.5-debian13"
-    platform_compatibility:
-      default: linux/amd64
-      supported: [linux/amd64]
-    notes: "Previous Traefik version; retained for rollback"
 
   # ---------------------------------------------------------------------------
   # Availability Monitoring
@@ -685,55 +623,6 @@ images:
   # ---------------------------------------------------------------------------
   # Google Distroless (distroless tier)
   # ---------------------------------------------------------------------------
-
-  - id: distroless-python3
-    display_name: "Distroless Python 3 (Debian 12)"
-    source_tier: distroless
-    criticality: high
-    classification_status: classified
-    disposition: mirror_only
-    image_modification:
-      strategy: mirror_only
-    upstream:
-      registry: gcr.io
-      name: distroless/python3-debian12
-      # 'latest' is a human-readable hint; the digest is the real pin (RT-6).
-      # #ASSUME gcr.io/distroless/python3-debian12:latest digest is stable between runs
-      # #VERIFY run `crane digest gcr.io/distroless/python3-debian12:latest` and update
-      #         digest here if it has drifted before the next mirror run
-      tag: "latest"
-      digest: "sha256:2fdb05402a2cf21cf78fdb3ba4c5db167241e9e498140f5bf689d7efb773731f"
-    ghcr:
-      name: distroless-python3
-      tag: "latest"
-    platform_compatibility:
-      default: linux/amd64
-      supported: [linux/amd64]
-    notes: "Minimal distroless Python base; no shell, no package manager"
-
-  - id: distroless-nodejs20
-    display_name: "Distroless Node.js 20 (Debian 12)"
-    source_tier: distroless
-    criticality: high
-    classification_status: classified
-    disposition: mirror_only
-    image_modification:
-      strategy: mirror_only
-    upstream:
-      registry: gcr.io
-      name: distroless/nodejs20-debian12
-      # 'latest' is a human-readable hint; the digest is the real pin (RT-6).
-      # #ASSUME gcr.io/distroless/nodejs20-debian12:latest digest is stable between runs
-      # #VERIFY run `crane digest gcr.io/distroless/nodejs20-debian12:latest` and update
-      #         digest here if it has drifted before the next mirror run
-      tag: "latest"
-      digest: "sha256:6fe218dbad37e979c7542e670d28d6e23d3f53d2929693bc9cdded8b622f339f"
-    ghcr:
-      name: distroless-nodejs20
-      tag: "latest"
-    platform_compatibility:
-      default: linux/amd64
-      supported: [linux/amd64]
 
   - id: distroless-static
     display_name: "Distroless Static (Debian 12)"
