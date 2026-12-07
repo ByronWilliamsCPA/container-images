@@ -2609,6 +2609,106 @@ exceptions:
       linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: buildx is
       a docker CLI plugin that only acts through a docker daemon socket, and the runner container has
       no docker socket and no daemon. Precondition: never mount a docker socket into this container.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-78661
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker engine binaries bundled in the upstream runner
+      image (docker static bundle installed to /usr/bin and /usr/local/lib/docker). Severity HIGH.
+      Packages: golang.org/x/net v0.58.0 in /usr/bin/containerd, /usr/bin/containerd-shim-runc-v2,
+      /usr/bin/ctr; golang.org/x/net v0.61.0 in /usr/bin/docker-proxy, /usr/bin/dockerd;
+      golang.org/x/net v0.55.0 in /usr/bin/runc; golang.org/x/net v0.59.0 in
+      /usr/local/lib/docker/cli-plugins/docker-buildx. Fixed in: 0.62.0 (fix available, no newer
+      upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-07). Unreachable in our deployment (checked statically against homelab-infra
+      branch feat/cyo-github-runner, services/cyo-github-runner at fb94bab6, unmerged and unbuilt): no
+      daemon runs in the container (no dockerd, no DinD) and no docker socket is mounted; it runs as
+      non-root user 1001:1001 with read_only: true, cap_drop: ALL, security_opt no-new-privileges:true
+      and no privileged mode or cap_add; sudo is purged and every setuid and setgid bit is stripped
+      (Dockerfile lines 73-77), so a job cannot become root to start a container engine; the consumer
+      Dockerfile also deletes these engine binaries from its image (Dockerfile lines 122-143), though
+      the mirrored base copy still carries them. Precondition: the consuming stack keeps those
+      settings and never mounts a docker socket.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-78669
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker engine binaries bundled in the upstream runner
+      image (docker static bundle installed to /usr/bin and /usr/local/lib/docker). Severity HIGH.
+      Packages: golang.org/x/net v0.58.0 in /usr/bin/containerd, /usr/bin/containerd-shim-runc-v2,
+      /usr/bin/ctr; golang.org/x/net v0.55.0 in /usr/bin/runc; golang.org/x/net v0.59.0 in
+      /usr/local/lib/docker/cli-plugins/docker-buildx. Fixed in: 0.60.0 (fix available, no newer
+      upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-07). Unreachable in our deployment (checked statically against homelab-infra
+      branch feat/cyo-github-runner, services/cyo-github-runner at fb94bab6, unmerged and unbuilt): no
+      daemon runs in the container (no dockerd, no DinD) and no docker socket is mounted; it runs as
+      non-root user 1001:1001 with read_only: true, cap_drop: ALL, security_opt no-new-privileges:true
+      and no privileged mode or cap_add; sudo is purged and every setuid and setgid bit is stripped
+      (Dockerfile lines 73-77), so a job cannot become root to start a container engine; the consumer
+      Dockerfile also deletes these engine binaries from its image (Dockerfile lines 122-143), though
+      the mirrored base copy still carries them. Precondition: the consuming stack keeps those
+      settings and never mounts a docker socket.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-116587
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker engine binaries bundled in the upstream runner
+      image (docker static bundle installed to /usr/bin and /usr/local/lib/docker). Severity HIGH.
+      Packages: github.com/go-jose/go-jose/v4 v4.1.5 in /usr/bin/containerd. Fixed in: 4.1.6 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment (checked statically
+      against homelab-infra branch feat/cyo-github-runner, services/cyo-github-runner at fb94bab6,
+      unmerged and unbuilt): no daemon runs in the container (no dockerd, no DinD) and no docker
+      socket is mounted; it runs as non-root user 1001:1001 with read_only: true, cap_drop: ALL,
+      security_opt no-new-privileges:true and no privileged mode or cap_add; sudo is purged and every
+      setuid and setgid bit is stripped (Dockerfile lines 73-77), so a job cannot become root to start
+      a container engine; the consumer Dockerfile also deletes these engine binaries from its image
+      (Dockerfile lines 122-143), though the mirrored base copy still carries them. Precondition: the
+      consuming stack keeps those settings and never mounts a docker socket.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-39821
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker engine binaries bundled in the upstream runner
+      image (docker static bundle installed to /usr/bin and /usr/local/lib/docker). Severity HIGH.
+      Packages: golang.org/x/net v0.55.0 in /usr/bin/runc. Fixed in: 0.57.0 (fix available, no newer
+      upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-07). Unreachable in our deployment (checked statically against homelab-infra
+      branch feat/cyo-github-runner, services/cyo-github-runner at fb94bab6, unmerged and unbuilt): no
+      daemon runs in the container (no dockerd, no DinD) and no docker socket is mounted; it runs as
+      non-root user 1001:1001 with read_only: true, cap_drop: ALL, security_opt no-new-privileges:true
+      and no privileged mode or cap_add; sudo is purged and every setuid and setgid bit is stripped
+      (Dockerfile lines 73-77), so a job cannot become root to start a container engine; the consumer
+      Dockerfile also deletes these engine binaries from its image (Dockerfile lines 122-143), though
+      the mirrored base copy still carries them. Precondition: the consuming stack keeps those
+      settings and never mounts a docker socket.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-46600
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker engine binaries bundled in the upstream runner
+      image (docker static bundle installed to /usr/bin and /usr/local/lib/docker). Severity HIGH.
+      Packages: golang.org/x/net v0.55.0 in /usr/bin/runc. Fixed in: 0.56.0 (fix available, no newer
+      upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest,
+      vuln DB 2026-12-07). Unreachable in our deployment (checked statically against homelab-infra
+      branch feat/cyo-github-runner, services/cyo-github-runner at fb94bab6, unmerged and unbuilt): no
+      daemon runs in the container (no dockerd, no DinD) and no docker socket is mounted; it runs as
+      non-root user 1001:1001 with read_only: true, cap_drop: ALL, security_opt no-new-privileges:true
+      and no privileged mode or cap_add; sudo is purged and every setuid and setgid bit is stripped
+      (Dockerfile lines 73-77), so a job cannot become root to start a container engine; the consumer
+      Dockerfile also deletes these engine binaries from its image (Dockerfile lines 122-143), though
+      the mirrored base copy still carries them. Precondition: the consuming stack keeps those
+      settings and never mounts a docker socket.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:
