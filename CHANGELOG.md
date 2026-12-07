@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- Retired five mirrored images that the Trivy promotion gate blocks and that no
+  live consumer uses: `dhi-postgres-14` (PostgreSQL 14 is upstream EOL),
+  `dhi-nginx-127` (`1.27-debian12`), `dhi-traefik-35` (`dhi-traefik-36` and
+  `dhi-traefik-37` cover rollback), `distroless-python3` and `distroless-nodejs20`
+  (Node.js 20 is EOL; the debian12 distroless line is stale). DHI no longer
+  rebuilds the first three lines and the gate blocks fixable HIGH and CRITICAL
+  findings with no sensible exception. Their catalog entries are gone, so the
+  mirror no longer refreshes them. Tags already published to GHCR are not
+  deleted and remain pullable, but they will not receive fixes; migrate to
+  `dhi-postgres:16-debian13` or `17-debian13`, `dhi-nginx:1.26-debian13`,
+  `dhi-traefik:3.6-debian13` or `3.7`, `distroless-static`, or the
+  `dhi-python` and `dhi-node` images. No `policies.yaml` exception or
+  `approved-lock.yaml` entry referred to any of them.
 - CodeQL analysis (`.github/workflows/codeql.yml`) and the `dependency-review`
   workflow (`.github/workflows/dependency-review.yml`). Both depended on
   GitHub Advanced Security (Code Security), which GitHub now bills separately

@@ -143,6 +143,10 @@ Debian-based image in the catalog. `ignore_unfixed` states the actual policy in
 one place: a transport mirror gates on what upstream has fixed and it has not
 shipped.
 
+> **Update 2026-12-07:** `dhi-postgres-14`, `dhi-nginx-127`, `dhi-traefik-35`,
+> `distroless-python3` and `distroless-nodejs20` were retired from the catalog
+> (see `CHANGELOG.md`). Their rows below are kept as the 2026-08-25 measurement.
+
 | id | tier | CRIT+HIGH | fixable | CRIT | fixable CRIT | glibc |
 | --- | --- | --- | --- | --- | --- | --- |
 | `dhi-postgres-17` | primary | 15 | 0 | 3 | 0 | yes |
@@ -207,10 +211,11 @@ completely clean (zero CRITICAL/HIGH at any fix status) and Traefik is
 `criticality: critical`, so it is the entry that benefits most from a real
 signature.
 
-`distroless-python3` and `distroless-nodejs20` have a *verifiable* signer (same
-distroless identity, already confirmed) but carry 18 and 6 fixable CRITICAL/HIGH
-findings respectively, so they fail the scanner half on any reading. They
-migrate when upstream rebuilds.
+`distroless-python3` and `distroless-nodejs20` had a *verifiable* signer (same
+distroless identity, already confirmed) but carried 18 and 6 fixable CRITICAL/HIGH
+findings respectively, so they failed the scanner half on any reading. Both
+were retired from the catalog on 2026-12-07 instead of waiting for an upstream
+rebuild.
 
 Note also that "unblocked" is not "clean" anywhere in this document: an entry
 with zero *fixable* CRITICAL/HIGH can still carry many unfixable ones. The
