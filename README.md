@@ -58,7 +58,8 @@ manager. Best used as the final stage in multi-stage builds.
 ### Vendor images (`vendor-*`)
 
 Third-party application images sourced from Docker Hub (`docker.io`), mirrored
-for the CYO Supabase self-host stack (ADR-032). **These are transport copies of
+for the CYO Supabase self-host stack (ADR-032), plus GitHub's Actions runner
+image, which GitHub publishes only on `ghcr.io/actions/`. **These are transport copies of
 upstream, not hardened images.** They are pinned by digest in the catalog, scanned
 by the same gate as every other image, and otherwise published as upstream built
 them. Each tag is the upstream tag. Like every image in this mirror, only
@@ -79,6 +80,7 @@ not mirrored.
 | `ghcr.io/byronwilliamscpa/vendor-supabase-edge-runtime` | `v1.81.0` | `supabase/edge-runtime` |
 | `ghcr.io/byronwilliamscpa/vendor-supabase-postgres` | `17.12.0.006` | `supabase/postgres` |
 | `ghcr.io/byronwilliamscpa/vendor-supabase-supavisor` | `2.10.2` | `supabase/supavisor` |
+| `ghcr.io/byronwilliamscpa/vendor-actions-runner` | `2.338.2` | `ghcr.io/actions/actions-runner` |
 
 ## Usage
 
@@ -121,12 +123,17 @@ enforces a different rule set per tier (ADR-032).
 | --- | --- | --- | --- | --- |
 | `primary` | `dhi-*` | `dhi.io` | Docker Hardened Images base: minimal, CIS-hardened, upstream-maintained | tag, resolved per run |
 | `distroless` | `distroless-*` | `gcr.io` | Google Distroless: no shell, no package manager | tag, optional digest |
-| `vendor` | `vendor-*` | `docker.io` | A third party's application image, copied as published | immutable tag **and** required digest |
+| `vendor` | `vendor-*` | `docker.io`, or `ghcr.io/actions/*` | A third party's application image, copied as published | immutable tag **and** required digest |
 
-- **RT-2, per-tier registries.** Each tier may use exactly one registry. A
+- **RT-2, per-tier registries.** Each tier may use only its own registry. A
   `vendor` entry cannot point at `dhi.io`, and a `primary` entry cannot point at
   `docker.io`, so an application image cannot be passed off as a hardened base by
-  picking the other tier's registry.
+  picking the other tier's registry. The vendor tier's second registry, `ghcr.io`,
+  is not open: it is admitted only for repository paths under an explicit prefix
+  allow-list (`VENDOR_REGISTRY_PREFIX_ALLOWLIST` in
+  `scripts/validate_catalog_schema.py`, today only `actions/`). Any other
+  `ghcr.io` path, including this org's own namespace, fails validation. Widening
+  the list is a code change with a test, not a catalog edit.
 - **RT-6, digest pin is mandatory for vendor.** A floating tag is refused
   outright for the tier, and `upstream.digest` is required whatever the tag says.
   The pin is the upstream multi-arch index digest. The mirror resolves the

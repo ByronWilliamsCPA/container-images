@@ -13,7 +13,8 @@ metadata:
 #   display_name:             human-readable label
 #   source_tier:              primary (DHI hardened base) |
 #                             distroless (Google Distroless) |
-#                             vendor (third-party app image from Docker Hub, ADR-032)
+#                             vendor (third-party app image from Docker Hub, or from an
+#                             allow-listed ghcr.io prefix, ADR-032)
 #   criticality:              critical | high | medium | low
 #   classification_status:    classified | pending
 #   disposition:              mirror_only | custom_derivative | decommission | exception_only
@@ -763,13 +764,16 @@ images:
   # Vendor application images (vendor tier, ADR-032)
   # ---------------------------------------------------------------------------
   # Third-party application images mirrored from Docker Hub for the CYO
-  # Supabase self-host stack. These are TRANSPORT copies of upstream: they are
+  # Supabase self-host stack, plus vendor-actions-runner (GitHub's runner image,
+  # published only on ghcr.io). These are TRANSPORT copies of upstream: they are
   # not hardened, not rebuilt, and carry no upstream signature that this
   # pipeline verifies. They exist so the stack pulls from GHCR (one registry,
   # one scan gate, no Docker Hub rate limits) instead of from Docker Hub.
   #
   # Rules for this tier (enforced by scripts/validate_catalog_schema.py):
-  #   - upstream.registry is docker.io, upstream.name is <namespace>/<repo>
+  #   - upstream.registry is docker.io, upstream.name is <namespace>/<repo>; the one
+  #     exception is ghcr.io, accepted only for names under an allow-listed prefix
+  #     (VENDOR_REGISTRY_PREFIX_ALLOWLIST in the validator, today only actions/)
   #   - upstream.digest is REQUIRED and is the pin of record. It is the upstream
   #     multi-arch INDEX digest; the mirror resolves the platform_compatibility
   #     .default child manifest from it (an index immutably determines its
@@ -1096,4 +1100,40 @@ images:
     notes: >-
       Supavisor (Postgres connection pooler).
       Consumed by the CYO Supabase self-host stack (ADR-032).
+      Transport copy of upstream, not hardened.
+
+  - id: vendor-actions-runner
+    display_name: "Vendor GitHub Actions Runner"
+    source_tier: vendor
+    criticality: medium
+    classification_status: classified
+    disposition: mirror_only
+    image_modification:
+      strategy: mirror_only
+    upstream:
+      registry: ghcr.io
+      name: actions/actions-runner
+      # #ASSUME ghcr.io/actions/actions-runner:2.338.2 is an immutable release tag and the
+      # digest below is the reviewed multi-arch index for it (linux/amd64 child
+      # sha256:4037925f16bd0626196684aff1853dabd242675c82efe08f0a2d376694738d19).
+      # #VERIFY run `crane digest ghcr.io/actions/actions-runner:2.338.2`; a different value
+      # means upstream re-pushed the tag. Re-review before updating the digest. Also run
+      # `gh attestation verify oci://ghcr.io/actions/actions-runner@<digest> --owner actions
+      # --signer-workflow actions/runner/.github/workflows/docker-publish.yml` before any re-pin.
+      tag: "2.338.2"
+      digest: "sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300"
+    ghcr:
+      name: vendor-actions-runner
+      tag: "2.338.2"
+    platform_compatibility:
+      default: linux/amd64
+      supported: [linux/amd64]
+    notes: >-
+      GitHub Actions self-hosted runner image, published by GitHub only on ghcr.io (the
+      first non-Docker-Hub vendor source, admitted through the validator's ghcr.io actions/
+      prefix allow-list). Upstream carries GitHub build provenance (SLSA v1, signer
+      actions/runner docker-publish.yml); the mirror pipeline does not verify it, so the
+      attestation was checked by hand when the entry was added. Consumed as the FROM base of
+      the homelab-infra cyo-github-runner service. GitHub stops serving runners more than
+      about 30 days behind the latest release, so this pin needs regular re-pinning.
       Transport copy of upstream, not hardened.
