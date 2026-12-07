@@ -379,6 +379,26 @@ images:
   # Observability Stack
   # ---------------------------------------------------------------------------
 
+  - id: dhi-grafana-124
+    display_name: "DHI Grafana 12.4"
+    source_tier: primary
+    criticality: medium
+    classification_status: classified
+    disposition: mirror_only
+    image_modification:
+      strategy: mirror_only
+    upstream:
+      registry: dhi.io
+      name: grafana
+      tag: "12.4-debian13"
+    ghcr:
+      name: dhi-grafana
+      tag: "12.4-debian13"
+    platform_compatibility:
+      default: linux/amd64
+      supported: [linux/amd64]
+    notes: "Replaces the 11.6 and 12.3 lines, which DHI no longer rebuilds and the Trivy gate blocks"
+
   - id: dhi-grafana-123
     display_name: "DHI Grafana 12.3"
     source_tier: primary
@@ -417,6 +437,26 @@ images:
       default: linux/amd64
       supported: [linux/amd64]
     notes: "Previous Grafana version; retained for rollback"
+
+  - id: dhi-prometheus-316
+    display_name: "DHI Prometheus 3.16"
+    source_tier: primary
+    criticality: medium
+    classification_status: classified
+    disposition: mirror_only
+    image_modification:
+      strategy: mirror_only
+    upstream:
+      registry: dhi.io
+      name: prometheus
+      tag: "3.16-debian13"
+    ghcr:
+      name: dhi-prometheus
+      tag: "3.16-debian13"
+    platform_compatibility:
+      default: linux/amd64
+      supported: [linux/amd64]
+    notes: "Replaces the 3.8 line, which DHI no longer rebuilds and the Trivy gate blocks"
 
   - id: dhi-prometheus-38
     display_name: "DHI Prometheus 3.8"

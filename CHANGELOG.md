@@ -114,6 +114,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dhi-grafana-124` (`dhi.io/grafana:12.4-debian13`, Grafana 12.4.16) and
+  `dhi-prometheus-316` (`dhi.io/prometheus:3.16-debian13`, Prometheus 3.16.0).
+  The Grafana 11.6 and 12.3 lines and the Prometheus 3.8 line are frozen at DHI
+  and blocked by the Trivy gate; these are the clean replacements. Both scanned
+  with no CRITICAL or HIGH finding that has a fix (Trivy 0.70.0), so no
+  exception is needed. No consumer is changed by this entry. `dhi-nginx-130` is
+  deliberately not added yet: it would fail the gate on the shared openssl
+  findings until DHI rebuilds the image.
 - `vendor-actions-runner` (GitHub Actions runner 2.338.2, linux/amd64, index digest
   `sha256:6d0b2d80...1300`) and the first non-Docker-Hub vendor source. The vendor
   tier now accepts `ghcr.io` only for repository paths under an explicit allow-list
