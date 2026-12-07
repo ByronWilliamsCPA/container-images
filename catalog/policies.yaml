@@ -5,7 +5,7 @@ metadata:
   schema_version: "1.0"
   description: Scanner and exception policies for the A2 image promotion pipeline
   maintainer: ByronWilliamsCPA/container-images
-  last_updated: "2026-12-05"
+  last_updated: "2026-12-07"
 
 # Vulnerability scanner policy applied by publish-approved-image.yml (A2).
 # scripts/load_scanner_policy.py reads this file at promotion time and
@@ -1898,6 +1898,717 @@ exceptions:
       Fixed in: 6.29.1, 7.30.1, 8.12.2 (fix available, upstream image not yet rebuilt at this
       digest; scanned 2026-12-05 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
       2026-12-06). Reachability: not assessed.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-102276
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: brace-expansion 2.0.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/brace-expansion; brace-expansion
+      5.0.9 at /home/runner/externals/node24/lib/node_modules/npm/node_modules/brace-expansion. Fixed
+      in: 5.0.10, 3.0.7, 2.1.5, 1.1.19 (fix available, no newer upstream runner release; scanned
+      2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable
+      in our deployment: the runner runs JavaScript actions on the externals Node binary and never
+      invokes npm or its bundled node_modules, and our ephemeral JIT runner job steps do not call the
+      externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-102278
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: brace-expansion 2.0.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/brace-expansion; brace-expansion
+      5.0.9 at /home/runner/externals/node24/lib/node_modules/npm/node_modules/brace-expansion. Fixed
+      in: 5.0.11, 3.0.8, 2.1.6, 1.1.20 (fix available, no newer upstream runner release; scanned
+      2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable
+      in our deployment: the runner runs JavaScript actions on the externals Node binary and never
+      invokes npm or its bundled node_modules, and our ephemeral JIT runner job steps do not call the
+      externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-13149
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: brace-expansion 2.0.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/brace-expansion. Fixed in:
+      5.0.7, 1.1.16, 2.1.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with
+      Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our
+      deployment: the runner runs JavaScript actions on the externals Node binary and never invokes
+      npm or its bundled node_modules, and our ephemeral JIT runner job steps do not call the
+      externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-14257
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: brace-expansion 2.0.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/brace-expansion. Fixed in:
+      5.0.8, 3.0.3, 2.1.3, 1.1.17 (fix available, no newer upstream runner release; scanned 2026-12-07
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our
+      deployment: the runner runs JavaScript actions on the externals Node binary and never invokes
+      npm or its bundled node_modules, and our ephemeral JIT runner job steps do not call the
+      externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-69152
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: brace-expansion 2.0.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/brace-expansion. Fixed in:
+      1.1.18, 2.1.4, 3.0.6, 5.0.9 (fix available, no newer upstream runner release; scanned 2026-12-07
+      with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our
+      deployment: the runner runs JavaScript actions on the externals Node binary and never invokes
+      npm or its bundled node_modules, and our ephemeral JIT runner job steps do not call the
+      externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2024-21538
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: cross-spawn 7.0.3 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/cross-spawn. Fixed in: 7.0.5,
+      6.0.6 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner
+      runs JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-137197
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: cross-spawn 7.0.3 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/cross-spawn. Fixed in: 7.1.1,
+      6.0.8 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner
+      runs JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-137199
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity CRITICAL. Packages: cross-spawn 7.0.3 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/cross-spawn. Fixed in: 7.1.0,
+      6.0.7 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner
+      runs JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2025-64756
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: glob 10.4.2 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/glob. Fixed in: 11.1.0, 10.5.0
+      (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner
+      runs JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-69192
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: ip-address 9.0.5 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/ip-address. Fixed in: 10.3.1
+      (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner
+      runs JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-26996
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: minimatch 9.0.5 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/minimatch. Fixed in: 10.2.1,
+      9.0.6, 8.0.5, 7.4.7, 6.2.1, 5.1.7, 4.2.4, 3.1.3 (fix available, no newer upstream runner
+      release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-07). Unreachable in our deployment: the runner runs JavaScript actions on the externals
+      Node binary and never invokes npm or its bundled node_modules, and our ephemeral JIT runner job
+      steps do not call the externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-27903
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: minimatch 9.0.5 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/minimatch. Fixed in: 10.2.3,
+      9.0.7, 8.0.6, 7.4.8, 6.2.2, 5.1.8, 4.2.5, 3.1.3 (fix available, no newer upstream runner
+      release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-07). Unreachable in our deployment: the runner runs JavaScript actions on the externals
+      Node binary and never invokes npm or its bundled node_modules, and our ephemeral JIT runner job
+      steps do not call the externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-27904
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: minimatch 9.0.5 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/minimatch. Fixed in: 10.2.3,
+      9.0.7, 8.0.6, 7.4.8, 6.2.2, 5.1.8, 4.2.5, 3.1.4 (fix available, no newer upstream runner
+      release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned index digest, vuln DB
+      2026-12-07). Unreachable in our deployment: the runner runs JavaScript actions on the externals
+      Node binary and never invokes npm or its bundled node_modules, and our ephemeral JIT runner job
+      steps do not call the externals npm. Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-9496
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: pacote 18.0.6 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/pacote. Fixed in: 21.5.1 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-48815
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: sigstore 2.3.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/sigstore. Fixed in: 4.1.1 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140229
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140230
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140231
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140234
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140235
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140236
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140238
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140239
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140240
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.2 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140241
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140242
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.24 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140244
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140245
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140246
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140247
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar; tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140248
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140249
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140250
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140251
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-140252
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 7.5.22 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/tar. Fixed in: 8.0.0 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-23745
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.3 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-23950
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.4 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-24842
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.7 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-26960
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.8 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-29786
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.10 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-31802
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.11 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-59873
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity CRITICAL. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.19 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-59874
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.18 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-73566
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: tar 6.2.1 at
+      /home/runner/externals/node20/lib/node_modules/npm/node_modules/tar. Fixed in: 7.5.21 (fix
+      available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64,
+      pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: the runner runs
+      JavaScript actions on the externals Node binary and never invokes npm or its bundled
+      node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-109383
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: undici 6.28.0 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/undici. Fixed in: 6.29.1,
+      7.30.1, 8.12.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment:
+      the runner runs JavaScript actions on the externals Node binary and never invokes npm or its
+      bundled node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-109869
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: undici 6.28.0 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/undici. Fixed in: 6.29.1,
+      7.30.1, 8.12.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment:
+      the runner runs JavaScript actions on the externals Node binary and never invokes npm or its
+      bundled node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-19534
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: undici 6.28.0 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/undici. Fixed in: 6.28.1,
+      7.29.1, 8.10.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment:
+      the runner runs JavaScript actions on the externals Node binary and never invokes npm or its
+      bundled node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-87018
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Node.js package inside the npm CLI that ships in the runner's Node externals, not the Node
+      runtime itself. Severity HIGH. Packages: undici 6.28.0 at
+      /home/runner/externals/node24/lib/node_modules/npm/node_modules/undici. Fixed in: 6.29.1,
+      7.30.1, 8.12.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy
+      0.70.0, linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment:
+      the runner runs JavaScript actions on the externals Node binary and never invokes npm or its
+      bundled node_modules, and our ephemeral JIT runner job steps do not call the externals npm.
+      Precondition: no job step may run the externals npm.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-17106
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker-buildx CLI plugin bundled in the upstream runner
+      image; present only in that binary. Severity HIGH. Packages: github.com/moby/go-archive v0.2.0
+      (compiled into /usr/local/lib/docker/cli-plugins/docker-buildx). Fixed in: 0.3.0 (fix available,
+      no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0, linux/amd64, pinned
+      index digest, vuln DB 2026-12-07). Unreachable in our deployment: buildx is a docker CLI plugin
+      that only acts through a docker daemon socket, and the runner container has no docker socket and
+      no daemon. Precondition: never mount a docker socket into this container.
+  - image_id: vendor-actions-runner
+    cve_id: CVE-2026-95839
+    scanner: trivy
+    expires: "2027-01-06"
+    ticket: https://github.com/ByronWilliamsCPA/container-images/issues/81
+    justification: >-
+      Go dependency statically linked into the docker-buildx CLI plugin bundled in the upstream runner
+      image; present only in that binary. Severity HIGH. Packages: github.com/containerd/containerd/v2
+      v2.4.1 (compiled into /usr/local/lib/docker/cli-plugins/docker-buildx). Fixed in: 2.2.10, 2.3.7,
+      2.4.2 (fix available, no newer upstream runner release; scanned 2026-12-07 with Trivy 0.70.0,
+      linux/amd64, pinned index digest, vuln DB 2026-12-07). Unreachable in our deployment: buildx is
+      a docker CLI plugin that only acts through a docker daemon socket, and the runner container has
+      no docker socket and no daemon. Precondition: never mount a docker socket into this container.
 
 # Per-file secret exceptions (see the Secret schema above). Each names one rule and one exact path.
 secret_exceptions:
