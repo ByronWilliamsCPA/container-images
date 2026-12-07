@@ -101,6 +101,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `vendor-actions-runner` (GitHub Actions runner 2.338.2, linux/amd64, index digest
+  `sha256:6d0b2d80...1300`) and the first non-Docker-Hub vendor source. The vendor
+  tier now accepts `ghcr.io` only for repository paths under an explicit allow-list
+  (`VENDOR_REGISTRY_PREFIX_ALLOWLIST` in `scripts/validate_catalog_schema.py`, today
+  only `actions/`); every other `ghcr.io` path still fails validation. The mirror
+  digest is produced by the mirror workflow after merge, not hand-written.
 - `docs/rt1-signing-exit.md`: the RT-1 exit plan. Per-entry migration readiness
   for all 33 catalog entries, the three blockers holding the DHI half of the
   catalog on the legacy path, the sequence for retiring

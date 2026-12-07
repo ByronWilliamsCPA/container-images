@@ -4,7 +4,8 @@
 # =============================================================================
 # Mirrors hardened images from upstream registries (dhi.io, gcr.io) to
 # GitHub Container Registry (ghcr.io/byronwilliamscpa/) as public repos, plus
-# third-party vendor application images from Docker Hub (docker.io, ADR-032).
+# third-party vendor application images from Docker Hub (docker.io, ADR-032) and
+# from allow-listed ghcr.io prefixes (actions/, read anonymously like Docker Hub).
 # The vendor tier is a transport copy pinned by digest (one platform, like the
 # other tiers): it is not hardened.
 #
@@ -716,7 +717,9 @@ jobs:
   # ===========================================================================
   # Third-party application images (Supabase self-host stack) from Docker Hub.
   # Differs from the two jobs above in exactly four ways:
-  #   1. Source is docker.io, pulled anonymously: there is NO dhi.io login.
+  #   1. Source is docker.io (or an allow-listed ghcr.io prefix, see the
+  #      validator), pulled anonymously: there is NO dhi.io login. The existing
+  #      GHCR login covers ghcr.io reads too.
   #   2. What is copied is derived from the catalog's upstream.digest (the
   #      reviewed multi-arch index), not from the tag. The pinned index
   #      immutably determines its child manifests, so the platform manifest

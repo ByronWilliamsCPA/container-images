@@ -70,7 +70,21 @@ REQUIRED_PLATFORM_FIELDS = {"default", "supported"}
 TIER_REGISTRIES: dict[str, frozenset[str]] = {
     "primary": frozenset({"dhi.io"}),
     "distroless": frozenset({"gcr.io"}),
-    "vendor": frozenset({"docker.io"}),
+    "vendor": frozenset({"docker.io", "ghcr.io"}),
+}
+
+# The vendor tier's default upstream is Docker Hub, which is not further
+# restricted here (ADR-032). Any other vendor registry is admitted ONLY through
+# this explicit allow-list of repository-path prefixes, so listing a registry
+# in TIER_REGISTRIES never opens the whole registry. A ghcr.io upstream must
+# live under a prefix below; every other ghcr.io path (including this org's own
+# namespace, which would loop the mirror onto itself) is rejected.
+#
+# Add a prefix only for a publisher whose artifacts have verifiable provenance
+# and which publishes the image nowhere else (actions/ : GitHub's own runner
+# image, published only on GHCR, with SLSA build provenance).
+VENDOR_REGISTRY_PREFIX_ALLOWLIST: dict[str, tuple[str, ...]] = {
+    "ghcr.io": ("actions/",),
 }
 
 # GHCR name prefix reserved for the vendor tier. A vendor entry MUST use it and
@@ -188,7 +202,7 @@ def _validate_upstream_registry(
     """Validate upstream.registry against the registries its tier may use."""
     registry = upstream.get("registry")
     allowed = _allowed_registries(tier)
-    if registry in allowed:
+    if isinstance(registry, str) and registry in allowed:
         return []
     scope = f" for source_tier {tier!r}" if tier in TIER_REGISTRIES else ""
     return [
@@ -211,13 +225,25 @@ def _validate_upstream_name(upstream: dict[str, Any], img_id: str) -> list[str]:
                 img_id,
             )
         ]
-    if upstream.get("registry") == "docker.io" and not _matches(
-        _DOCKER_HUB_NAME_RE, name
-    ):
+    registry = upstream.get("registry")
+    if registry == "docker.io" and not _matches(_DOCKER_HUB_NAME_RE, name):
         return [
             error(
                 f"upstream.name {name!r} is not a Docker Hub repository; "
                 "expected <namespace>/<repo>",
+                img_id,
+            )
+        ]
+    prefixes = (
+        VENDOR_REGISTRY_PREFIX_ALLOWLIST.get(registry)
+        if isinstance(registry, str)
+        else None
+    )
+    if prefixes is not None and not name.startswith(prefixes):
+        return [
+            error(
+                f"upstream.name {name!r} is not under an allowed prefix for "
+                f"registry {registry!r}; allowed prefixes: {sorted(prefixes)}",
                 img_id,
             )
         ]

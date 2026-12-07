@@ -312,6 +312,8 @@ class TestRegistryAllowlist:
         [
             ("primary", "docker.io", "supabase/gotrue"),
             ("primary", "gcr.io", "distroless/static"),
+            ("primary", "ghcr.io", "actions/actions-runner"),
+            ("distroless", "ghcr.io", "actions/actions-runner"),
             ("distroless", "dhi.io", "postgres"),
             ("distroless", "docker.io", "supabase/gotrue"),
             ("vendor", "dhi.io", "postgres"),
@@ -593,7 +595,94 @@ class TestVendorTier:
         for img in vendors:
             assert img["id"].startswith("vendor-")
             assert img["ghcr"]["name"].startswith("vendor-")
-            assert img["upstream"]["registry"] == "docker.io"
+            registry = img["upstream"]["registry"]
+            assert registry in {"docker.io", "ghcr.io"}
+            if registry == "ghcr.io":
+                assert img["upstream"]["name"].startswith(
+                    validate_catalog_schema.VENDOR_REGISTRY_PREFIX_ALLOWLIST[registry]
+                )
+
+
+class TestVendorGhcrAllowlist:
+    """ghcr.io is a vendor upstream only under an explicit path-prefix allow-list."""
+
+    @staticmethod
+    def ghcr_vendor(name: str, **upstream_overrides) -> dict:
+        return vendor_image(
+            id="vendor-actions-runner",
+            upstream=vendor_upstream(
+                registry="ghcr.io", name=name, tag="2.338.2", **upstream_overrides
+            ),
+            ghcr={"name": "vendor-actions-runner", "tag": "2.338.2"},
+        )
+
+    def test_allowlist_is_exactly_actions_prefix(self):
+        """Widening the allow-list must be a deliberate, test-visible change."""
+        assert validate_catalog_schema.VENDOR_REGISTRY_PREFIX_ALLOWLIST == {
+            "ghcr.io": ("actions/",)
+        }
+
+    def test_actions_runner_accepted(self):
+        img = self.ghcr_vendor("actions/actions-runner")
+        assert validate(minimal_catalog(img)) == []
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "byronwilliamscpa/vendor-supabase-postgres",
+            "evil/actions-runner",
+            "actions-evil/runner",
+            "actionsx/actions-runner",
+            "actions",
+            "library/nginx",
+            "nginx",
+        ],
+    )
+    def test_other_ghcr_paths_rejected(self, name):
+        img = self.ghcr_vendor(name)
+        errors = validate(minimal_catalog(img))
+        assert any("not under an allowed prefix" in e for e in errors), errors
+
+    @pytest.mark.parametrize(
+        "name", ["actions/../evil/x", "actions/", "Actions/actions-runner"]
+    )
+    def test_malformed_names_under_allowed_prefix_rejected(self, name):
+        img = self.ghcr_vendor(name)
+        assert validate(minimal_catalog(img))
+
+    def test_ghcr_vendor_still_needs_digest(self):
+        img = self.ghcr_vendor("actions/actions-runner")
+        del img["upstream"]["digest"]
+        errors = validate(minimal_catalog(img))
+        assert any("upstream.digest is required" in e for e in errors), errors
+
+    def test_ghcr_vendor_with_mutable_tag_rejected(self):
+        img = self.ghcr_vendor("actions/actions-runner")
+        img["upstream"]["tag"] = "latest"
+        errors = validate(minimal_catalog(img))
+        assert any("mutable" in e for e in errors), errors
+
+    def test_ghcr_lookalike_registry_rejected(self):
+        img = self.ghcr_vendor("actions/actions-runner")
+        img["upstream"]["registry"] = "ghcr.io.evil.com"
+        errors = validate(minimal_catalog(img))
+        assert any("not allowed" in e for e in errors), errors
+
+    def test_non_string_registry_does_not_crash(self):
+        img = self.ghcr_vendor("actions/actions-runner")
+        img["upstream"]["registry"] = ["ghcr.io"]
+        assert validate(minimal_catalog(img))
+
+    def test_docker_hub_behaviour_unchanged(self):
+        """docker.io still accepts any <namespace>/<repo>, not only the prefix."""
+        img = vendor_image()
+        assert img["upstream"]["registry"] == "docker.io"
+        assert not img["upstream"]["name"].startswith("actions/")
+        assert validate(minimal_catalog(img)) == []
+
+    def test_docker_hub_other_namespace_accepted(self):
+        img = vendor_image(upstream=vendor_upstream(name="library/nginx"))
+        assert validate(minimal_catalog(img)) == []
 
 
 # ---------------------------------------------------------------------------
