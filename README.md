@@ -168,9 +168,11 @@ skips it. Instead it carries a `derivative` block (`dockerfile`, `context`,
 `python3 scripts/build_matrix.py catalog/images.yaml --derivatives` emits the
 derivative entries as `derivative_matrix` and `derivative_count`; the default
 output (the mirror matrices) is unchanged by them. `publish_enabled: false`
-means build-only: no workflow may publish or promote that image, and a build
-workflow must check the flag on every matrix row. A derivative is not
-DHI-attested content, so it is never described as a DHI image.
+means build-only: no workflow in this repo publishes or promotes that
+image today, publishing needs an explicit owner decision and a separate
+change, and a build workflow must check the flag on every matrix row. A
+derivative is not DHI-attested content, so it is never described as a DHI
+image.
 
 `.github/workflows/build-derivative-images.yml` builds every derivative row
 into the runner's local Docker daemon, runs the image's `smoke.sh` against it,

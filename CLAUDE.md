@@ -53,7 +53,7 @@ Active phases:
 | `.github/workflows/validate-catalog-schema.yml` | A0 exit gate: schema validator + pytest on every push and PR |
 | `.github/workflows/publish-approved-image.yml` | A2 reusable promotion workflow: full scanner policy pipeline |
 | `.github/workflows/supply-chain-mirror.yml` | Caller for the shared verify-then-promote trust core (RT-1 exit path) |
-| `.github/workflows/build-derivative-images.yml` | A3 derivative build: local build, `smoke.sh`, mirror Trivy gate, SBOM artifact; never publishes or signs |
+| `.github/workflows/build-derivative-images.yml` | Derivative build workflow: local build, `smoke.sh`, mirror Trivy gate, SBOM artifact; never publishes or signs |
 | `docs/rt1-signing-exit.md` | RT-1 status, per-entry migration readiness, blockers, review date |
 | `.github/workflows/pr-validation.yml` | Ruff + pytest + pip-audit required PR check |
 | `.github/workflows/security-analysis.yml` | Bandit + yamllint required security gate |

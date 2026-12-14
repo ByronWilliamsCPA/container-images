@@ -27,14 +27,20 @@ SOCKDIR=/var/run/postgresql
 MARKER="$PGDATA/.entrypoint-wrapper-init-complete"
 SENTINEL="$PGDATA/.entrypoint-wrapper-init-incomplete"
 
-if [ "$(id -u)" -eq 0 ]; then
-	exec "$UPSTREAM" "$@"
-fi
-
 refuse() {
 	echo "ENTRYPOINT-WRAPPER: refusing to start: $1" >&2
 	exit 1
 }
+
+# #CRITICAL: root must never reach the upstream entrypoint. Its root path
+#   drops privileges with gosu and would skip the init-state checks and the
+#   init scripts below. The refusal is explicit so it does not depend on the
+#   base lacking gosu.
+# #VERIFY: smoke.sh runs the image with --user 0 and asserts a non-zero exit
+#   and the refusal line.
+if [ "$(id -u)" -eq 0 ]; then
+	refuse "this image must run as uid 70 (postgres), not as root"
+fi
 
 # #CRITICAL: a half-initialised cluster must never start. Without this check
 #   PostgreSQL would run crash recovery and report healthy with only some
@@ -81,6 +87,7 @@ child=""
 # create one) and exit non-zero.
 fail_init() {
 	local rc=$?
+	local marked=no
 	trap - EXIT
 	trap '' TERM INT
 	set +e
@@ -98,9 +105,15 @@ fail_init() {
 		wait "$pid" 2> /dev/null
 	fi
 	if [ -s "$PGDATA/PG_VERSION" ]; then
-		: > "$SENTINEL" 2> /dev/null
+		: > "$SENTINEL" 2> /dev/null && marked=yes
 	fi
-	echo "ENTRYPOINT-WRAPPER: first-start initialisation failed; the data directory is marked incomplete" >&2
+	if [ "$marked" = yes ]; then
+		echo "ENTRYPOINT-WRAPPER: first-start initialisation failed; the data directory is marked incomplete" >&2
+	elif [ -s "$PGDATA/PG_VERSION" ]; then
+		echo "ENTRYPOINT-WRAPPER: first-start initialisation failed; the incomplete marker could not be written, so the next start refuses the cluster as having no init-complete marker" >&2
+	else
+		echo "ENTRYPOINT-WRAPPER: first-start initialisation failed before initdb created a cluster; no incomplete marker was written and the next start runs first-start initialisation again" >&2
+	fi
 	if [ "$rc" -eq 0 ]; then
 		rc=1
 	fi
@@ -151,7 +164,9 @@ for f in "$INITDIR"/*; do
 			;;
 		*.sql)
 			echo "ENTRYPOINT-WRAPPER: running ${f##*/}"
-			psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f "$f" &
+			# Result rows go to /dev/null: they may carry voter data and the
+			# container log must not. Errors go to stderr and still fail init.
+			psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f "$f" > /dev/null &
 			child=$!
 			wait "$child"
 			child=""

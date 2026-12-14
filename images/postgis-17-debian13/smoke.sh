@@ -11,7 +11,9 @@ set -eu -o pipefail
 # volume proves the init scripts do not run again after a restart and that a
 # stop is graceful. Two more runs on named volumes prove that a failing init
 # script, or a stop during init, exits non-zero and leaves a data dir the next
-# start refuses instead of reporting healthy.
+# start refuses instead of reporting healthy. A last run as root proves the
+# wrapper refuses it. During first-start init a probe script records, inside
+# the container, that the init server has no TCP listener.
 # Prints only PASS/FAIL lines and counts; exits non-zero on any failure.
 # Creates and removes only cr-postgis-smoke-<pid>* containers and volumes.
 
@@ -25,6 +27,7 @@ CTR="$PREFIX"
 CTR_VOL="$PREFIX-vol"
 CTR_FAIL="$PREFIX-fail"
 CTR_STOP="$PREFIX-stop"
+CTR_ROOT="$PREFIX-root"
 VOLUME="$PREFIX-data"
 VOL_FAIL="$PREFIX-fail-data"
 VOL_STOP="$PREFIX-stop-data"
@@ -33,7 +36,7 @@ PASSES=0
 FAILS=0
 
 cleanup() {
-	docker rm -f "$CTR" "$CTR_VOL" "$CTR_FAIL" "$CTR_STOP" > /dev/null 2>&1 || true
+	docker rm -f "$CTR" "$CTR_VOL" "$CTR_FAIL" "$CTR_STOP" "$CTR_ROOT" > /dev/null 2>&1 || true
 	docker volume rm "$VOLUME" "$VOL_FAIL" "$VOL_STOP" > /dev/null 2>&1 || true
 	rm -rf "$WORK"
 }
@@ -63,10 +66,28 @@ psql -X -q -v ON_ERROR_STOP=1 -c \
 	"CREATE TABLE IF NOT EXISTS smoke_marker (source text NOT NULL);
 	 INSERT INTO smoke_marker (source) VALUES ('sh');"
 EOF
+# The SELECT result row must not reach the container log (voter data rule).
 cat > "$INITDIR/20-marker.sql" << 'EOF'
 INSERT INTO smoke_marker (source) VALUES ('sql');
+SELECT 'marker-value-sql-result' AS leaked;
 EOF
-chmod 0755 "$WORK" "$INITDIR" "$INITDIR/10-marker.sh"
+# Probe run during init (first alphabetically): records listen_addresses, its
+# source and the count of TCP listeners on 5432 (hex 1538) into a file on the
+# container's tmpfs /tmp, never into the log. The same counter is reused after
+# init, when the final server does listen, so the probe cannot be vacuous.
+COUNT_LISTENERS='n=0; for f in /proc/net/tcp /proc/net/tcp6; do [ -r "$f" ] || continue; while read -r _ laddr _ st _; do if [ "$st" = 0A ] && [ "${laddr##*:}" = 1538 ]; then n=$((n + 1)); fi; done < "$f"; done; echo "$n"'
+{
+	printf '%s\n' '#!/usr/bin/env bash' 'set -eu'
+	printf 'listeners="$(%s)"\n' "$COUNT_LISTENERS"
+	printf '%s\n' \
+		'q() { psql -X -q -At -v ON_ERROR_STOP=1 -c "$1"; }' \
+		'{' \
+		'	echo "listen_addresses=[$(q "SHOW listen_addresses")]"' \
+		'	echo "source=$(q "SELECT source FROM pg_settings WHERE name = '"'"'listen_addresses'"'"'")"' \
+		'	echo "tcp_listeners_5432=$listeners"' \
+		'} > /tmp/init-listen-probe'
+} > "$INITDIR/05-listen-probe.sh"
+chmod 0755 "$WORK" "$INITDIR" "$INITDIR/05-listen-probe.sh" "$INITDIR/10-marker.sh"
 chmod 0644 "$INITDIR/20-marker.sql"
 
 # Failing init set: the first script succeeds, the second fails.
@@ -234,6 +255,23 @@ check "no statement: text in log" "$(docker logs "$CTR" 2>&1 | grep -c -i -F 'st
 check "no sentinel SQL in log" "$(log_count "$CTR" "$sentinel")" "0"
 check "no password in log" "$(log_count "$CTR" "$POSTGRES_PASSWORD")" "0"
 check "init scripts announced once" "$(log_count "$CTR" 'ENTRYPOINT-WRAPPER: running init scripts')" "1"
+check "init .sql result rows not in log" "$(log_count "$CTR" 'marker-value-sql-result')" "0"
+
+# Socket-only init: the probe ran inside the init server's window.
+probe="$(docker exec "$CTR" cat /tmp/init-listen-probe 2> /dev/null || echo ERR)"
+check "init server has no TCP listener: listen_addresses=[]" \
+	"$(printf '%s\n' "$probe" | head -n 1)" "listen_addresses=[]"
+check "init server has no TCP listener: set from the command line" \
+	"$(printf '%s\n' "$probe" | sed -n 2p)" "source=command line"
+check "init server has no TCP listener: none on 5432 during init" \
+	"$(printf '%s\n' "$probe" | sed -n 3p)" "tcp_listeners_5432=0"
+# Counter sanity: the running final server does listen on 5432.
+final_listeners="$(docker exec "$CTR" bash -c "$COUNT_LISTENERS" 2> /dev/null || echo 0)"
+if [ "$final_listeners" -ge 1 ]; then
+	pass "listener counter sees the final server on 5432"
+else
+	fail "listener counter sees the final server on 5432"
+fi
 
 # The image HEALTHCHECK names the configured role (smoke, not postgres), so
 # health probes must not log FATAL. Let several health intervals pass first.
@@ -280,6 +318,8 @@ case "$code" in
 	0 | timeout | ERR) fail "failing init: container exits non-zero" ;;
 	*) pass "failing init: container exits non-zero" ;;
 esac
+check "failing init: the error reaches the log" \
+	"$([ "$(log_count "$CTR_FAIL" 'division by zero')" -ge 1 ] && echo yes || echo no)" "yes"
 refused_restart "$CTR_FAIL" "failing init"
 
 # ---------------------------------------------------------------------------
@@ -308,6 +348,21 @@ else
 	fail "stop during init shuts the init server down"
 fi
 refused_restart "$CTR_STOP" "stop during init"
+
+# ---------------------------------------------------------------------------
+# Run 5: started as root, the wrapper must refuse and exit non-zero.
+# ---------------------------------------------------------------------------
+docker run -d --name "$CTR_ROOT" --user 0 --read-only --tmpfs /tmp:mode=1777 \
+	-e POSTGRES_PASSWORD "$IMAGE" > /dev/null
+if wait_exited "$CTR_ROOT"; then code="$(exit_code "$CTR_ROOT")"; else code=timeout; fi
+case "$code" in
+	0 | timeout | ERR) fail "root: container exits non-zero" ;;
+	*) pass "root: container exits non-zero" ;;
+esac
+check "root: wrapper refuses and names uid 70" \
+	"$(log_count "$CTR_ROOT" 'refusing to start: this image must run as uid 70')" "1"
+check "root: no init and no server started" \
+	"$(log_count "$CTR_ROOT" 'ENTRYPOINT-WRAPPER: running init scripts')" "0"
 
 echo "SUMMARY pass=$PASSES fail=$FAILS"
 if [ "$FAILS" -ne 0 ]; then

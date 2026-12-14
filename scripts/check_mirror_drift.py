@@ -159,7 +159,7 @@ def parse_catalog(path: Path) -> list[dict]:
     entries = []
     for img in catalog.get("images", []):
         if _is_custom_derivative(img):
-            continue  # built here (A3), not mirrored: no upstream to drift from
+            continue  # built by the derivative workflow, not mirrored: no upstream
         platform = img.get("platform_compatibility", {}).get("default", "linux/amd64")
         entries.append(
             {

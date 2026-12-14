@@ -275,7 +275,7 @@ class TestWrapper:
         body = function_body(wrapper_lines, "fail_init")
         assert body[0] == "local rc=$?"
         assert any(re.search(r"pg_ctl .*-m fast .*stop", line) for line in body)
-        assert ': > "$SENTINEL" 2> /dev/null' in body
+        assert ': > "$SENTINEL" 2> /dev/null && marked=yes' in body
         assert body[-1] == 'exit "$rc"'
         assert "rc=1" in body
 
@@ -283,10 +283,39 @@ class TestWrapper:
         self, wrapper_lines: list[str]
     ):
         """A foreground child would defer the TERM/INT trap until it returns."""
-        for launch in (r'^"\$f" &$', r"^psql .* -f \"\$f\" &$"):
+        for launch in (r'^"\$f" &$', r"^psql .* -f \"\$f\" > /dev/null &$"):
             index = line_index(wrapper_lines, launch)
             assert wrapper_lines[index + 1] == "child=$!"
             assert wrapper_lines[index + 2] == 'wait "$child"'
+
+    def test_root_is_refused_not_passed_to_upstream(self, wrapper_lines: list[str]):
+        """Root must not depend on the base lacking gosu: refuse explicitly."""
+        root = line_index(wrapper_lines, r'^if \[ "\$\(id -u\)" -eq 0 \]; then$')
+        assert wrapper_lines[root + 1].startswith("refuse ")
+        assert "uid 70" in wrapper_lines[root + 1]
+        assert wrapper_lines[root + 2] == "fi"
+        assert root < line_index(wrapper_lines, r'^if \[ -e "\$SENTINEL" \]; then$')
+        assert root > line_index(wrapper_lines, r"^refuse\(\) \{$")
+        # The only exec of upstream before the first start is the marker path.
+        execs = [i for i, ln in enumerate(wrapper_lines[:root]) if "exec " in ln]
+        assert execs == []
+
+    def test_sql_init_results_never_reach_the_log(self, wrapper_lines: list[str]):
+        """Result rows may carry voter data: stdout of psql is discarded."""
+        psql = [ln for ln in wrapper_lines if ln.startswith("psql ")]
+        assert len(psql) == 1
+        assert psql[0].endswith('-f "$f" > /dev/null &')
+        assert "2>&1" not in psql[0]
+
+    def test_failure_message_matches_what_was_written(self, wrapper_lines: list[str]):
+        """The words "marked incomplete" appear only when the sentinel exists."""
+        body = function_body(wrapper_lines, "fail_init")
+        assert ': > "$SENTINEL" 2> /dev/null && marked=yes' in body
+        said = [i for i, ln in enumerate(body) if "marked incomplete" in ln]
+        assert len(said) == 1
+        assert body[said[0] - 1] == 'if [ "$marked" = yes ]; then'
+        assert any("no incomplete marker was written" in ln for ln in body)
+        assert any("could not be written" in ln for ln in body)
 
     def test_no_eval_or_xtrace(self):
         """No eval, and no xtrace that would print environment values."""
@@ -320,6 +349,18 @@ class TestSmoke:
 
     def test_smoke_starts_with_set_eu(self):
         assert first_code_line(SMOKE.read_text(encoding="utf-8")).startswith("set -eu")
+
+    def test_smoke_asserts_root_refusal_and_log_hygiene(self):
+        text = SMOKE.read_text(encoding="utf-8")
+        assert "--user 0" in text
+        assert "init .sql result rows" in text
+        assert "marker-value" in text
+
+    def test_smoke_asserts_init_server_has_no_tcp_listener(self):
+        text = SMOKE.read_text(encoding="utf-8")
+        assert "init server has no TCP listener" in text
+        assert "listen_addresses=[]" in text
+        assert "1538" in text
 
     def test_smoke_uses_own_container_prefix_and_trap(self):
         """Cleanup is scoped to the script's own containers via a trap."""

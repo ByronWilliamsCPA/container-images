@@ -14,7 +14,7 @@ that pinned digest, never by resolving the tag.
 An entry whose source_tier is not one of the three above is a hard error, so a
 new tier can never be silently dropped from every mirror job.
 
-custom_derivative entries (built from a Dockerfile in this repo, A3) are never
+custom_derivative entries (built from a Dockerfile in this repo) are never
 mirrored: they are skipped by every output above, so the default output is
 unchanged by them. With --derivatives the script emits only
   derivative_matrix={"include":[...]}  derivative_count=N  (custom_derivative)

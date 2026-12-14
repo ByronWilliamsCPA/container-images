@@ -36,7 +36,8 @@ The supported extension set is `postgis` and `pg_trgm`.
   for example `ST_Transform(geom, 2992)`; they use that table's `proj4text`
   definitions. Named CRS strings fail, for example
   `ST_Transform(geom, 'EPSG:2992')` raises `could not parse proj string`, and
-  `postgis_srs_codes()` and the other `postgis_srs*` functions return no rows.
+  `postgis_srs_codes()` and `postgis_srs_all()` return no rows, and
+  `postgis_srs('EPSG', '4326')` returns one row whose columns are all NULL.
   A transform between datums can differ from an image that ships `proj.db`
   (such as `postgis/postgis:17-3.5`), because PROJ cannot pick an EPSG
   operation. pac uses integer SRIDs only.
@@ -107,8 +108,10 @@ waits for the final server, runs `*.sh` and `*.sql` (through `psql`) in name
 order, stops that server, records that init completed, then `exec`s the DHI
 entrypoint. While the scripts run, `PGHOST`, `PGUSER`, `PGDATABASE` and
 `PGPASSWORD` are set; `POSTGRES_USER`, `POSTGRES_DB` and `POSTGRES_PASSWORD`
-pass through as given. `*.sql.gz` and `*.sql.xz` are not supported, and other
-files are logged as ignored. A first start without any init scripts takes the
+pass through as given. The result rows of a `*.sql` file are discarded, so
+query output cannot reach the container log; errors still go to stderr and
+fail init. A `*.sh` script's own output is not filtered. `*.sql.gz` and
+`*.sql.xz` are not supported, and other files are logged as ignored. A first start without any init scripts takes the
 same path.
 
 ### Init state and failed init
@@ -214,8 +217,8 @@ Changes the pac compose file needs (a later task in the pac repo):
 
 ## Caveats
 
-- The image runs as uid 70 and cannot start as root (the DHI entrypoint's
-  root path needs `gosu`, which is absent). The five `cap_add` entries pac
+- The image runs as uid 70 and cannot start as root: the wrapper refuses with
+  a non-zero exit when started as uid 0. The five `cap_add` entries pac
   uses are harmless but no longer needed.
 - Existing pac volumes (`pac-dev-data`, `pac-real-data`) were initialised by
   the official image as uid 999 on Debian 11 glibc 2.31. They are not usable

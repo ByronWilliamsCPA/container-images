@@ -449,7 +449,9 @@ class TestDerivativeExcludedFromMirror:
             for row in json.loads(parsed[key])["include"]
         ]
         assert "postgis-17-debian13" not in ids
-        assert len(ids) == 42
+        catalog = yaml.safe_load(REAL_CATALOG.read_text(encoding="utf-8"))
+        mirror_entries = [i for i in catalog["images"] if not is_custom_derivative(i)]
+        assert len(ids) == len(mirror_entries)
         assert sorted(parsed) == sorted(MIRROR_KEYS)
 
     def test_real_catalog_mirror_output_equals_output_without_derivatives(
@@ -460,7 +462,8 @@ class TestDerivativeExcludedFromMirror:
         Stripping the derivative entries from the real catalog and re-running
         must reproduce the default output exactly, so adding a derivative can
         never change what the mirror workflow reads. (Verified once by hand
-        against the A3 base commit acb76d0, whose 42-entry output equals this.)
+        against the pre-derivative base commit acb76d0, whose 42-entry output
+        equals this.)
         """
         catalog = yaml.safe_load(REAL_CATALOG.read_text(encoding="utf-8"))
         mirror_only = {
