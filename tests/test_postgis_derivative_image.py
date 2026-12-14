@@ -301,7 +301,7 @@ class TestWrapper:
         assert execs == []
 
     def test_sql_init_results_never_reach_the_log(self, wrapper_lines: list[str]):
-        """Result rows may carry voter data: stdout of psql is discarded."""
+        """Result rows may carry sensitive data: stdout of psql is discarded."""
         psql = [ln for ln in wrapper_lines if ln.startswith("psql ")]
         assert len(psql) == 1
         assert psql[0].endswith('-f "$f" > /dev/null &')

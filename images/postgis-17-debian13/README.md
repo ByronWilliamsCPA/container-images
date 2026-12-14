@@ -162,7 +162,7 @@ docker run --rm --network none --entrypoint touch \
   /var/lib/postgresql/data/.entrypoint-wrapper-init-complete
 ```
 
-Existing pac volumes made by the official image (uid 999) are not adopted
+Existing volumes made by the official image (uid 999) are not adopted
 this way; they migrate by dump and restore (see Caveats).
 
 ### How init scripts run
@@ -220,11 +220,11 @@ Changes the pac compose file needs (a later task in the pac repo):
 - The image runs as uid 70 and cannot start as root: the wrapper refuses with
   a non-zero exit when started as uid 0. The five `cap_add` entries pac
   uses are harmless but no longer needed.
-- Existing pac volumes (`pac-dev-data`, `pac-real-data`) were initialised by
-  the official image as uid 999 on Debian 11 glibc 2.31. They are not usable
-  in place: the owner differs, and the glibc 2.31 to 2.41 jump changes
-  collation versions for text indexes. Migrate by dump and restore (the
-  analyst runs this for `pac-real`).
+- An existing consumer's data volumes, created by the official image as uid
+  999 on Debian 11 glibc 2.31, are not usable in place: the owner differs,
+  and the glibc 2.31 to 2.41 jump changes collation versions for text
+  indexes. Migrate by dump and restore, or reindex (the operator runs this
+  for the production instance).
 - Archives taken from the official image contain `CREATE EXTENSION
   postgis_topology` and `postgis_tiger_geocoder` (installed by the official
   `10_postgis.sh`). Those extensions are not shipped here, so a restore of
@@ -238,7 +238,7 @@ Changes the pac compose file needs (a later task in the pac repo):
   (unlike the official image, which skips the scripts and starts). Remove the
   data volume after fixing the script; see "Init state and failed init".
 - `docker restart` on a tmpfs data dir re-initialises the database (tmpfs is
-  emptied), so init scripts run again, as with pac-test today.
+  emptied), so init scripts run again, as with an ephemeral test instance.
 - Trivy reports HIGH findings with no fix yet in libraries PROJ pulls in
   (libsqlite3, libcurl, libtiff) and in the PostGIS package itself; the one
   CRITICAL is inherited from the DHI base. Counts change daily.

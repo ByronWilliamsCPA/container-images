@@ -66,7 +66,7 @@ psql -X -q -v ON_ERROR_STOP=1 -c \
 	"CREATE TABLE IF NOT EXISTS smoke_marker (source text NOT NULL);
 	 INSERT INTO smoke_marker (source) VALUES ('sh');"
 EOF
-# The SELECT result row must not reach the container log (voter data rule).
+# The SELECT result row must not reach the container log (sensitive data rule).
 cat > "$INITDIR/20-marker.sql" << 'EOF'
 INSERT INTO smoke_marker (source) VALUES ('sql');
 SELECT 'marker-value-sql-result' AS leaked;

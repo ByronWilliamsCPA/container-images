@@ -164,7 +164,7 @@ for f in "$INITDIR"/*; do
 			;;
 		*.sql)
 			echo "ENTRYPOINT-WRAPPER: running ${f##*/}"
-			# Result rows go to /dev/null: they may carry voter data and the
+			# Result rows go to /dev/null: they may carry sensitive data and the
 			# container log must not. Errors go to stderr and still fail init.
 			psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f "$f" > /dev/null &
 			child=$!
