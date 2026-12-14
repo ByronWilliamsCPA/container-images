@@ -850,6 +850,57 @@ class TestCustomDerivative:
         errors = validate_derivative(root, img)
         assert any("publish_enabled" in e and "boolean" in e for e in errors)
 
+    # -- rule: the id has the shape the build workflow accepts -------------
+
+    @pytest.mark.parametrize(
+        "bad_id",
+        [
+            "Derived",
+            "-derived",
+            "derived test",
+            "derived/x",
+            "derived\nsbom_file=x",
+            "derived\n",
+            "a" * 65,
+            "",
+        ],
+    )
+    def test_derivative_id_shape_is_enforced(self, tmp_path, bad_id):
+        root = derivative_repo(tmp_path)
+        img = derivative_image(id=bad_id)
+        errors = validate_derivative(root, img)
+        assert any("derivative id" in e and "must match" in e for e in errors)
+
+    @pytest.mark.parametrize("good_id", ["a", "derived-test", "pg.17_x", "a" * 64])
+    def test_derivative_id_accepts_the_workflow_shape(self, tmp_path, good_id):
+        root = derivative_repo(tmp_path)
+        errors = validate_derivative(root, derivative_image(id=good_id))
+        assert not any("derivative id" in e for e in errors)
+
+    def test_derivative_id_must_be_a_string(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        errors = validate_derivative(root, derivative_image(id=17))
+        assert any("derivative id" in e and "must match" in e for e in errors)
+
+    # -- rule: only the platform the amd64 runner can build ----------------
+
+    @pytest.mark.parametrize("platform", ["linux/arm64", "linux/arm/v7", "amd64", ""])
+    def test_derivative_platform_must_be_amd64(self, tmp_path, platform):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["platform_compatibility"] = {
+            "default": platform,
+            "supported": ["linux/amd64"],
+        }
+        errors = validate_derivative(root, img)
+        assert any(
+            "platform_compatibility.default" in e and "amd64" in e for e in errors
+        )
+
+    def test_amd64_derivative_platform_passes(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        assert validate_derivative(root, derivative_image()) == []
+
     # -- rule: the Dockerfile exists in the repo ---------------------------
 
     def test_missing_dockerfile_is_reported(self, tmp_path):

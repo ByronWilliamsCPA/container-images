@@ -40,6 +40,8 @@ on:
       - 'scripts/build_matrix.py'
       - 'scripts/validate_catalog_schema.py'
       - 'scripts/dockerfile_pins.py'
+      - 'catalog/policies.yaml'
+      - 'scripts/load_scanner_policy.py'
       - '.github/workflows/build-derivative-images.yml'
 
   workflow_dispatch:
@@ -154,7 +156,14 @@ jobs:
           persist-credentials: false
 
       # Matrix values come from the catalog, which a PR can edit, so each one
-      # is shape-checked before it is used as a path, a tag or a build flag.
+      # is shape-checked before it is used as a path, a tag or a build flag,
+      # and before it is written to GITHUB_OUTPUT or GITHUB_STEP_SUMMARY.
+      # Line breaks are rejected first: a value holding a newline could add
+      # lines to those files or print workflow commands. The patterns use
+      # bash [[ =~ ]], which must match the WHOLE value (a `grep -E` pipe
+      # passes when any single line matches, so it cannot guard this).
+      # Only values that passed are re-exported as step outputs, so the
+      # always-run summary step never prints a rejected value.
       # The local tag has no registry host: it names an image in this runner's
       # daemon only, and no step here can push it.
       - name: Check build inputs
@@ -168,19 +177,30 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           PUBLISH_ENABLED: ${{ matrix.publish_enabled }}
         run: |
+          export LC_ALL=C
           fail() { echo "::error::$1"; exit 1; }
-          printf '%s' "${ROW_ID}" | grep -Eq '^[a-z0-9][a-z0-9._-]{0,63}$' \
-            || fail "matrix id has an unexpected shape"
-          printf '%s' "${BUILD_CONTEXT}" | grep -Eq '^images/[A-Za-z0-9._-]+$' \
-            || fail "build context must be images/<name>"
+
+          for name in ROW_ID DOCKERFILE BUILD_CONTEXT BASE_REF BASE_DIGEST PLATFORM PUBLISH_ENABLED; do
+            case "${!name}" in
+              *$'\n'* | *$'\r'*) fail "matrix value ${name} contains a line break" ;;
+            esac
+          done
+
+          id_re='^[a-z0-9][a-z0-9._-]{0,63}$'
+          context_re='^images/[A-Za-z0-9._-]+$'
+          base_ref_re='^ghcr\.io/byronwilliamscpa/[a-z0-9]+([._-][a-z0-9]+)*:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'
+          digest_re='^sha256:[0-9a-f]{64}$'
+          [[ ${ROW_ID} =~ ${id_re} ]] || fail "matrix id has an unexpected shape"
+          [[ ${BUILD_CONTEXT} =~ ${context_re} ]] || fail "build context must be images/<name>"
           case "${BUILD_CONTEXT}" in */..|*/.) fail "build context must be images/<name>" ;; esac
           [ "${DOCKERFILE}" = "${BUILD_CONTEXT}/Dockerfile" ] \
             || fail "dockerfile must be <context>/Dockerfile"
           [ -f "${DOCKERFILE}" ] || fail "dockerfile not found: ${DOCKERFILE}"
-          printf '%s' "${BASE_DIGEST}" | grep -Eq '^sha256:[0-9a-f]{64}$' \
-            || fail "base digest has an unexpected shape"
-          printf '%s' "${PLATFORM}" | grep -Eq '^linux/(amd64|arm64)$' \
-            || fail "platform must be linux/amd64 or linux/arm64"
+          [[ ${BASE_REF} =~ ${base_ref_re} ]] || fail "base ref has an unexpected shape"
+          [[ ${BASE_DIGEST} =~ ${digest_re} ]] || fail "base digest has an unexpected shape"
+          # The runner is amd64 and has no QEMU, so only amd64 can be built and
+          # smoke-tested here.
+          [[ ${PLATFORM} == "linux/amd64" ]] || fail "platform must be linux/amd64"
           case "${PUBLISH_ENABLED}" in
             true | false) ;;
             *) fail "publish_enabled must be true or false" ;;
@@ -191,6 +211,10 @@ jobs:
           {
             echo "image_ref=derivative-ci/${ROW_ID}:${GITHUB_SHA}"
             echo "sbom_file=sbom-${ROW_ID}.cdx.json"
+            echo "row_id=${ROW_ID}"
+            echo "base_ref=${BASE_REF}"
+            echo "base_digest=${BASE_DIGEST}"
+            echo "publish_enabled=${PUBLISH_ENABLED}"
           } >> "${GITHUB_OUTPUT}"
 
       - name: Check Docker engine and buildx
@@ -299,6 +323,14 @@ jobs:
       #   and HIGH findings, which the gate ignores under ignore_unfixed.
       # #VERIFY a DB download failure fails this step; re-run. Compare the
       #   SARIF artifact with the previous run when counts jump.
+      # #ASSUME the Trivy that decides this gate is the one trivy-action pins by
+      #   default at this SHA (v0.70.0), not the 0.52.2 used for the local
+      #   verification behind the "gate passes today" expectation, so the
+      #   finding counts in CI can differ from the local ones.
+      # #VERIFY read the version in the "Install Trivy" step log of the first
+      #   CI run and compare its CRITICAL/HIGH counts with the local ones
+      #   (22 findings, all unfixed); that first run is the real confirmation
+      #   that the gate is green.
       - name: Scan image with Trivy (SARIF record)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
@@ -415,23 +447,25 @@ jobs:
 
       - name: Write job summary
         if: always()
+        # Reads only validated values: steps.inputs.outputs is empty when the
+        # input check rejected the row, so nothing unchecked reaches the summary.
         env:
-          ROW_ID: ${{ matrix.id }}
-          BASE_REF: ${{ matrix.base_ref }}
-          BASE_DIGEST: ${{ matrix.base_digest }}
-          PUBLISH_ENABLED: ${{ matrix.publish_enabled }}
+          ROW_ID: ${{ steps.inputs.outputs.row_id }}
+          BASE_REF: ${{ steps.inputs.outputs.base_ref }}
+          BASE_DIGEST: ${{ steps.inputs.outputs.base_digest }}
+          PUBLISH_ENABLED: ${{ steps.inputs.outputs.publish_enabled }}
           IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
           GATE_RESULT: ${{ steps.gate.outcome }}
           SBOM_COMPONENTS: ${{ steps.sbom.outputs.components }}
           JOB_STATUS: ${{ job.status }}
         run: |
-          if [ "${PUBLISH_ENABLED}" = "false" ]; then
-            MODE="build only, publishing disabled (publish_enabled: false)"
-          else
-            MODE="publish_enabled: ${PUBLISH_ENABLED}, but this workflow has no publish path; row refused"
-          fi
+          case "${PUBLISH_ENABLED}" in
+            false) MODE="build only, publishing disabled (publish_enabled: false)" ;;
+            true) MODE="publish_enabled: true, but this workflow has no publish path; row refused" ;;
+            *) MODE="build inputs rejected before any build step" ;;
+          esac
           {
-            echo "## Derivative ${ROW_ID}"
+            echo "## Derivative ${ROW_ID:-unknown}"
             echo ""
             echo "| Field | Value |"
             echo "| --- | --- |"

@@ -1104,10 +1104,12 @@ images:
         # compare with catalog/approved-lock.yaml; bump this, the Dockerfile FROM and its
         # base.digest label together (the validator checks the first two agree).
         digest: "sha256:bfc03d78fae7f3821714407687d3f3a9ef5437f1f165324c3a2304dc6d610eb4"
-      # #CRITICAL: build-only until the A3 build workflow, scanner gate and promotion
-      # lock exist for derivatives. Nothing in the mirror pipeline reads this entry.
-      # #VERIFY: the derivative build workflow must refuse any row where
-      # publish_enabled is false; flip to true only in the PR that adds that gate.
+      # #CRITICAL: build-only. build-derivative-images.yml builds, smoke-tests, scans
+      # and SBOMs this entry but has no push, signing or promotion-lock path, and it
+      # fails any row whose publish_enabled is true. The mirror pipeline skips it.
+      # #VERIFY: nothing may publish a row whose publish_enabled is false. Flip to
+      # true only in the owner-approved PR that adds the publish, signing and
+      # promotion-lock path and replaces the "Refuse publish-enabled rows" step.
       publish_enabled: false
     ghcr:
       name: postgis

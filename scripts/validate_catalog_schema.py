@@ -74,6 +74,11 @@ DERIVATIVE_STRATEGY = "custom_derivative"
 REQUIRED_DERIVATIVE_FIELDS = {"dockerfile", "context", "base", "publish_enabled"}
 REQUIRED_DERIVATIVE_BASE_FIELDS = {"id", "digest"}
 GHCR_NAMESPACE = "ghcr.io/byronwilliamscpa"
+# build-derivative-images.yml shape-checks the same id and platform before it
+# builds a derivative, so a value it would reject fails here first. The runner
+# is amd64 with no QEMU, so amd64 is the only platform a derivative can be
+# built and smoke-tested on.
+DERIVATIVE_PLATFORM = "linux/amd64"
 
 # RT-2: only these registries may feed the mirror, and each source tier has
 # exactly one. Anything else (a typo, a look-alike, an attacker-controlled
@@ -142,6 +147,10 @@ _DOCKER_HUB_NAME_RE = re.compile(
 )
 # Manifest/index digest.
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+# A derivative id becomes a local image tag, a file name and a workflow matrix
+# value. Same pattern as the "Check build inputs" step in
+# build-derivative-images.yml; matched with fullmatch, so a newline cannot pass.
+_DERIVATIVE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 
 
 def _matches(pattern: re.Pattern[str], value: Any) -> bool:
@@ -586,6 +595,24 @@ def _validate_derivative(
             error(
                 f"disposition must be {DERIVATIVE_STRATEGY!r} when "
                 "image_modification.strategy is custom_derivative",
+                img_id,
+            )
+        )
+
+    if not _matches(_DERIVATIVE_ID_RE, img.get("id")):
+        errors.append(
+            error(
+                f"derivative id {img.get('id')!r} must match "
+                f"{_DERIVATIVE_ID_RE.pattern} (lowercase, at most 64 characters)",
+                img_id,
+            )
+        )
+    plat = img.get("platform_compatibility")
+    if isinstance(plat, dict) and plat.get("default") != DERIVATIVE_PLATFORM:
+        errors.append(
+            error(
+                f"derivative platform_compatibility.default {plat.get('default')!r} "
+                f"must be {DERIVATIVE_PLATFORM!r}: the build runner is amd64 only",
                 img_id,
             )
         )
