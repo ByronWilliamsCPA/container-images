@@ -15,9 +15,18 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+from dockerfile_pins import (  # noqa: E402
+    DIGEST_RE,
+    from_refs,
+    instructions,
+    unpinned_from_refs,
+)
 
 IMAGE_DIR = Path(__file__).parent.parent / "images" / "postgis-17-debian13"
 DOCKERFILE = IMAGE_DIR / "Dockerfile"
@@ -28,53 +37,7 @@ SMOKE = IMAGE_DIR / "smoke.sh"
 README = IMAGE_DIR / "README.md"
 
 EM_DASH = "\u2014"
-DIGEST_RE = re.compile(r"@sha256:[0-9a-f]{64}$")
 PIPE_TO_SHELL_RE = re.compile(r"\b(curl|wget)\b[^\n|]*\|\s*(ba|da|z)?sh\b")
-
-
-def instructions(text: str) -> list[tuple[str, str]]:
-    """Return (KEYWORD, arguments) pairs with continuations joined."""
-    result: list[tuple[str, str]] = []
-    buffer = ""
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not buffer and (not line or line.startswith("#")):
-            continue
-        if line.startswith("#"):
-            continue
-        if line.endswith("\\"):
-            buffer += line[:-1] + " "
-            continue
-        buffer += line
-        keyword, _, args = buffer.partition(" ")
-        result.append((keyword.upper(), args.strip()))
-        buffer = ""
-    return result
-
-
-def unpinned_from_refs(text: str) -> list[str]:
-    """Return FROM image references that are neither a stage nor digest-pinned."""
-    stages: set[str] = set()
-    bad: list[str] = []
-    for keyword, args in instructions(text):
-        if keyword != "FROM":
-            continue
-        parts = [p for p in args.split() if not p.startswith("--")]
-        ref = parts[0]
-        if ref not in stages and not DIGEST_RE.search(ref):
-            bad.append(ref)
-        if len(parts) >= 3 and parts[1].upper() == "AS":
-            stages.add(parts[2])
-    return bad
-
-
-def from_refs(text: str) -> list[str]:
-    """Return every FROM reference (first non-flag argument)."""
-    refs = []
-    for keyword, args in instructions(text):
-        if keyword == "FROM":
-            refs.append([p for p in args.split() if not p.startswith("--")][0])
-    return refs
 
 
 @pytest.fixture(scope="module")

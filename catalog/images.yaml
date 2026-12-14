@@ -5,7 +5,7 @@ metadata:
   schema_version: "1.0"
   description: Approved container image catalog for homelab infrastructure
   maintainer: ByronWilliamsCPA/container-images
-  last_updated: "2026-10-18"
+  last_updated: "2026-12-14"
 
 # Each entry defines one image family version.
 # Fields:
@@ -34,6 +34,18 @@ metadata:
 #   platform_compatibility:
 #     default:                primary deploy platform
 #     supported:              list of supported OCI platforms
+#   derivative:               custom_derivative entries only (built from a Dockerfile in
+#                             this repo, never mirrored); such entries carry no `upstream`
+#                             and are skipped by the mirror matrix. build_matrix.py
+#                             --derivatives emits them as derivative_matrix instead.
+#     dockerfile:             repo-relative path to the Dockerfile; must exist
+#     context:                repo-relative build context directory containing it
+#     base:
+#       id:                   catalog id of the mirror entry the runtime stage is built on
+#       digest:               sha256:<64 hex> of that mirror; must equal the digest in the
+#                             Dockerfile's runtime FROM, and every FROM must be digest pinned
+#     publish_enabled:        true | false. false means build-only: nothing may publish or
+#                             promote the image. A build workflow must check this per row.
 #   notes:                    optional free-text
 
 images:
@@ -1066,3 +1078,46 @@ images:
       the homelab-infra cyo-github-runner service. GitHub stops serving runners more than
       about 30 days behind the latest release, so this pin needs regular re-pinning.
       Transport copy of upstream, not hardened.
+
+  # ---------------------------------------------------------------------------
+  # Custom derivatives (built from images/<name>/, not mirrored)
+  # ---------------------------------------------------------------------------
+
+  - id: postgis-17-debian13
+    display_name: "PostGIS 3.5 on DHI PostgreSQL 17 (derivative)"
+    # source_tier names the tier of the base image; a derivative has no upstream
+    # registry of its own, so none of the per-tier registry rules apply to it.
+    source_tier: primary
+    criticality: high
+    classification_status: classified
+    disposition: custom_derivative
+    image_modification:
+      strategy: custom_derivative
+    derivative:
+      dockerfile: images/postgis-17-debian13/Dockerfile
+      context: images/postgis-17-debian13
+      base:
+        id: dhi-postgres-17
+        # #ASSUME: this is the digest of ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13
+        # that the Dockerfile's runtime FROM pins and the derivative was verified against.
+        # #VERIFY: `crane digest ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13` and
+        # compare with catalog/approved-lock.yaml; bump this, the Dockerfile FROM and its
+        # base.digest label together (the validator checks the first two agree).
+        digest: "sha256:bfc03d78fae7f3821714407687d3f3a9ef5437f1f165324c3a2304dc6d610eb4"
+      # #CRITICAL: build-only until the A3 build workflow, scanner gate and promotion
+      # lock exist for derivatives. Nothing in the mirror pipeline reads this entry.
+      # #VERIFY: the derivative build workflow must refuse any row where
+      # publish_enabled is false; flip to true only in the PR that adds that gate.
+      publish_enabled: false
+    ghcr:
+      name: postgis
+      tag: "17-debian13"
+    platform_compatibility:
+      default: linux/amd64
+      supported: [linux/amd64]
+    notes: >-
+      PostgreSQL 17 with PostGIS 3.5 core (no raster, topology or tiger) layered on the
+      mirrored DHI postgres 17-debian13 image, for the pac PostGIS needs. Derivative, not
+      DHI-attested content: the added Debian trixie packages are not covered by the DHI
+      provenance. Built from images/postgis-17-debian13/; see its README for the supported
+      extension set. Not published or promoted yet (derivative.publish_enabled: false).

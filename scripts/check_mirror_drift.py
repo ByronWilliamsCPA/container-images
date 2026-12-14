@@ -146,11 +146,20 @@ def _pin_ref(upstream: dict) -> str | None:
     return f"{upstream['registry']}/{upstream['name']}@{digest}"
 
 
+def _is_custom_derivative(img: dict) -> bool:
+    """True for an entry built from a Dockerfile in this repo, not mirrored."""
+    mod = img.get("image_modification")
+    strategy = mod.get("strategy") if isinstance(mod, dict) else None
+    return "custom_derivative" in (strategy, img.get("disposition"))
+
+
 def parse_catalog(path: Path) -> list[dict]:
     """Flatten the catalog into the fields this check needs."""
     catalog = yaml.safe_load(path.read_text())
     entries = []
     for img in catalog.get("images", []):
+        if _is_custom_derivative(img):
+            continue  # built here (A3), not mirrored: no upstream to drift from
         platform = img.get("platform_compatibility", {}).get("default", "linux/amd64")
         entries.append(
             {

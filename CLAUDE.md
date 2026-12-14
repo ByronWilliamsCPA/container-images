@@ -58,6 +58,12 @@ Active phases:
 | `.github/workflows/security-analysis.yml` | Bandit + yamllint required security gate |
 | `.github/workflows/codeql.yml` | CodeQL SAST (Python), weekly and on PR |
 
+`custom_derivative` entries (built from a Dockerfile under `images/`, not mirrored) carry a
+`derivative` block instead of `upstream`. The validator checks the Dockerfile path, that every
+`FROM` is digest pinned, and that the runtime `FROM` matches `derivative.base` (a mirror entry's
+GHCR ref plus digest). `build_matrix.py` skips them in the mirror output and emits them with
+`--derivatives`; `derivative.publish_enabled: false` means nothing may publish them yet.
+
 The Python scripts are glue code only. Keep them small and focused; they are not
 application logic.
 

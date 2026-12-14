@@ -14,8 +14,16 @@ that pinned digest, never by resolving the tag.
 An entry whose source_tier is not one of the three above is a hard error, so a
 new tier can never be silently dropped from every mirror job.
 
+custom_derivative entries (built from a Dockerfile in this repo, A3) are never
+mirrored: they are skipped by every output above, so the default output is
+unchanged by them. With --derivatives the script emits only
+  derivative_matrix={"include":[...]}  derivative_count=N  (custom_derivative)
+whose rows carry the build inputs plus publish_enabled. The consumer MUST
+refuse to publish any row whose publish_enabled is false.
+
 Usage (called from within a GitHub Actions step):
   python3 scripts/build_matrix.py catalog/images.yaml
+  python3 scripts/build_matrix.py catalog/images.yaml --derivatives
 """
 
 from __future__ import annotations
@@ -31,7 +39,18 @@ except ImportError:
     print("ERROR: PyYAML is required.", file=sys.stderr)
     sys.exit(1)
 
-CATALOG_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("catalog/images.yaml")
+DERIVATIVES_FLAG = "--derivatives"
+DERIVATIVE_STRATEGY = "custom_derivative"
+GHCR_NAMESPACE = "ghcr.io/byronwilliamscpa"
+
+
+def catalog_path_from_argv(argv: list[str]) -> Path:
+    """The first non-flag argument, so a flag cannot shift the catalog path."""
+    positional = [arg for arg in argv[1:] if not arg.startswith("--")]
+    return Path(positional[0]) if positional else Path("catalog/images.yaml")
+
+
+CATALOG_PATH = catalog_path_from_argv(sys.argv)
 
 # source_tier -> output prefix. Every tier the schema allows must appear here.
 TIER_OUTPUTS = {
@@ -73,6 +92,56 @@ def build_include(img: dict, *, with_digest: bool = False) -> dict:
         sys.exit(1)
 
 
+def is_custom_derivative(img: dict) -> bool:
+    """True when the strategy or the disposition marks a built derivative.
+
+    Either marker is enough to keep the entry out of the mirror (fail closed);
+    validate_catalog_schema.py requires the two to agree.
+    """
+    mod = img.get("image_modification")
+    strategy = mod.get("strategy") if isinstance(mod, dict) else None
+    return DERIVATIVE_STRATEGY in (strategy, img.get("disposition"))
+
+
+def build_derivative_include(img: dict, catalog_by_id: dict[str, dict]) -> dict:
+    """One derivative_matrix row: build inputs, base reference, publish gate."""
+    img_id = img.get("id", "<unknown>")
+    try:
+        derivative = img["derivative"]
+        base = derivative["base"]
+        base_ghcr = catalog_by_id[base["id"]]["ghcr"]
+        plat = img.get("platform_compatibility", {})
+        return {
+            "id": img["id"],
+            "dockerfile": derivative["dockerfile"],
+            "context": derivative["context"],
+            "base_ref": f"{GHCR_NAMESPACE}/{base_ghcr['name']}:{base_ghcr['tag']}",
+            "base_digest": base["digest"],
+            "ghcr_name": img["ghcr"]["name"],
+            "ghcr_tag": img["ghcr"]["tag"],
+            "platform": plat.get("default", "linux/amd64"),
+            "criticality": img.get("criticality", "low"),
+            "publish_enabled": derivative["publish_enabled"],
+        }
+    except KeyError as exc:
+        print(
+            f"ERROR: [{img_id}] derivative entry is missing field {exc} or its base "
+            "is not in the catalog; run validate_catalog_schema.py to diagnose",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+
+def split_derivatives(images: list[dict]) -> list[dict]:
+    """Matrix rows for every custom_derivative entry, in catalog order."""
+    by_id = {img["id"]: img for img in images if "id" in img}
+    return [
+        build_derivative_include(img, by_id)
+        for img in images
+        if is_custom_derivative(img)
+    ]
+
+
 def resolve_output_path(raw: str) -> Path | None:
     """Return a validated GITHUB_OUTPUT path, or None to fall back to stdout.
 
@@ -105,6 +174,8 @@ def split_by_tier(images: list[dict]) -> dict[str, list[dict]]:
     """
     matrices: dict[str, list[dict]] = {prefix: [] for prefix in TIER_OUTPUTS.values()}
     for img in images:
+        if is_custom_derivative(img):
+            continue  # built here, never mirrored; see split_derivatives
         tier = img.get("source_tier")
         if not isinstance(tier, str) or tier not in TIER_OUTPUTS:
             print(
@@ -120,7 +191,9 @@ def split_by_tier(images: list[dict]) -> dict[str, list[dict]]:
     return matrices
 
 
-def main() -> None:
+def main(*, derivatives: bool | None = None) -> None:
+    if derivatives is None:
+        derivatives = DERIVATIVES_FLAG in sys.argv[1:]
     if not CATALOG_PATH.exists():
         print(f"ERROR: {CATALOG_PATH} not found", file=sys.stderr)
         sys.exit(1)
@@ -130,7 +203,11 @@ def main() -> None:
 
     images = catalog.get("images", [])
 
-    matrices = split_by_tier(images)
+    matrices = (
+        {"derivative": split_derivatives(images)}
+        if derivatives
+        else split_by_tier(images)
+    )
     lines = "".join(
         f"{prefix}_matrix={json.dumps({'include': rows}, separators=(',', ':'))}\n"
         for prefix, rows in matrices.items()

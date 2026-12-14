@@ -114,6 +114,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `postgis-17-debian13`, the first `custom_derivative` catalog entry: PostGIS 3.5
+  core on the mirrored `dhi-postgres:17-debian13`, built from
+  `images/postgis-17-debian13/`. It is build-only (`derivative.publish_enabled:
+  false`): nothing publishes or promotes it yet, and the mirror matrix output is
+  unchanged. The schema validator now enforces the derivative contract (Dockerfile
+  exists, every `FROM` digest pinned, runtime base digest matches the declared
+  base, base is a mirror entry), `scripts/dockerfile_pins.py` holds the shared
+  `FROM` parsing, `build_matrix.py --derivatives` emits `derivative_matrix`, and
+  `check_mirror_drift.py` ignores derivative entries.
 - `dhi-grafana-124` (`dhi.io/grafana:12.4-debian13`, Grafana 12.4.16) and
   `dhi-prometheus-316` (`dhi.io/prometheus:3.16-debian13`, Prometheus 3.16.0).
   The Grafana 11.6 and 12.3 lines and the Prometheus 3.8 line are frozen at DHI
