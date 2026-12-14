@@ -23,12 +23,22 @@ tasks.
 | A `/var/lib/dpkg/status.d/<package>` entry and copyright file for every added package | written by `collect-postgis.sh`, so scanners and SBOM tools see the additions |
 | `/usr/share/doc/postgis-derivative/packages.txt` | the resolved package versions for this build |
 | `/usr/local/bin/entrypoint-wrapper.sh` | adds `/docker-entrypoint-initdb.d` support (see below) |
+| `/usr/local/bin/healthcheck.sh` | the image `HEALTHCHECK` (see below) |
 | `/var/lib/postgresql/data`, empty, owned by uid 70, mode 0700 | so a new named volume inherits ownership |
 
 The supported extension set is `postgis` and `pg_trgm`.
 
-## What it does not ship
+## Not included
 
+- The PROJ database `proj.db` (package `proj-data`) and the rest of
+  `/usr/share/proj`. Only integer SRIDs present in `spatial_ref_sys` work,
+  for example `ST_Transform(geom, 2992)`; they use that table's `proj4text`
+  definitions. Named CRS strings fail, for example
+  `ST_Transform(geom, 'EPSG:2992')` raises `could not parse proj string`, and
+  `postgis_srs_codes()` and the other `postgis_srs*` functions return no rows.
+  A transform between datums can differ from an image that ships `proj.db`
+  (such as `postgis/postgis:17-3.5`), because PROJ cannot pick an EPSG
+  operation. pac uses integer SRIDs only.
 - PostGIS raster (`postgis_raster`), GDAL and its format libraries
 - `postgis_topology`, `postgis_tiger_geocoder`, `address_standardizer`,
   `postgis_sfcgal`
@@ -43,6 +53,7 @@ The supported extension set is `postgis` and `pg_trgm`.
 | `Dockerfile` | three stages: the pinned DHI runtime, a pinned Debian trixie builder, and the final image |
 | `collect-postgis.sh` | builder-only helper that stages the extension, the missing libraries, their dpkg metadata and `packages.txt` |
 | `entrypoint-wrapper.sh` | the image entrypoint; wraps the unmodified DHI entrypoint |
+| `healthcheck.sh` | the image health check |
 | `smoke.sh` | behavioural smoke test against a built image |
 
 ## Build and test locally
@@ -61,21 +72,105 @@ unresolved library for `postgis-3.so`.
 `smoke.sh` takes an image reference, builds nothing, and prints only
 `PASS`/`FAIL` lines and a summary. It runs the image under the pac hardening
 profile with a synthetic init script set, then again on a named volume across
-a restart, and removes only the `cr-postgis-smoke-<pid>*` containers and
-volume it created.
+a restart and a stop, then with a failing init script and with a stop during
+init (each on its own named volume, each followed by a restart that must be
+refused). It removes only the `cr-postgis-smoke-<pid>*` containers and
+volumes it created.
 
 ## The entrypoint wrapper
 
 The DHI entrypoint does not implement `/docker-entrypoint-initdb.d`. On the
-first start with scripts present, the wrapper runs the unmodified DHI
+first start (no cluster in the data dir), the wrapper runs the unmodified DHI
 entrypoint in the background with `-c listen_addresses=` (unix socket only),
-waits for the final server, runs `*.sh` (executed if executable, otherwise
-sourced) and `*.sql` (through `psql`) in name order, stops that server, then
-`exec`s the DHI entrypoint. Every other start is a plain `exec`, so
-`postgres` is PID 1 and receives signals directly. While the scripts run,
-`PGHOST`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` are set; `POSTGRES_USER`,
-`POSTGRES_DB` and `POSTGRES_PASSWORD` pass through as given. `*.sql.gz` and
-`*.sql.xz` are not supported.
+waits for the final server, runs `*.sh` and `*.sql` (through `psql`) in name
+order, stops that server, records that init completed, then `exec`s the DHI
+entrypoint. While the scripts run, `PGHOST`, `PGUSER`, `PGDATABASE` and
+`PGPASSWORD` are set; `POSTGRES_USER`, `POSTGRES_DB` and `POSTGRES_PASSWORD`
+pass through as given. `*.sql.gz` and `*.sql.xz` are not supported, and other
+files are logged as ignored. A first start without any init scripts takes the
+same path.
+
+### Init state and failed init
+
+Init state is kept in two files in the data dir, owned by uid 70:
+
+- `.entrypoint-wrapper-init-incomplete` is written once the init server is
+  up, and stays behind if init fails or is interrupted.
+- `.entrypoint-wrapper-init-complete` replaces it (an atomic rename) only
+  after every init script succeeded and the init server stopped cleanly.
+
+On every later start the wrapper decides from those files and `PG_VERSION`:
+
+| Data dir | Result |
+| --- | --- |
+| no `PG_VERSION`, no marker files | first start: initdb, init scripts, marker |
+| `PG_VERSION` and `.entrypoint-wrapper-init-complete` | plain `exec`; `postgres` is PID 1 and receives signals directly |
+| `.entrypoint-wrapper-init-incomplete` present | refuses to start, exit 1 |
+| `PG_VERSION` without either marker | refuses to start, exit 1 |
+
+If an init script fails, or the container is stopped during init, the
+wrapper stops the init server (`pg_ctl stop -m fast`), marks the data dir
+incomplete and exits non-zero. A stop during init exits within a second or
+two with status 130 (SIGINT, the image's stop signal) or 143 (SIGTERM),
+instead of running into Docker's SIGKILL. The next start on that data dir
+refuses with `ENTRYPOINT-WRAPPER: refusing to start: ...` and never becomes
+healthy, so a half-initialised database cannot come up looking normal.
+
+The wrapper never deletes data. To recover, fix the script, remove the data
+volume (or empty the bind-mounted directory) and start again.
+
+### Data dirs without the marker
+
+A cluster with `PG_VERSION` but no marker was initialised by something else:
+another image, a copy or restore made outside this wrapper, a build of this
+image from before the marker existed, or an init that was killed before the
+wrapper could write either file. The wrapper cannot tell whether its init
+scripts ran, so it refuses.
+
+This image has never been released, so no such volumes are expected outside
+local testing; the default answer is to remove the volume. If you know the
+cluster is complete (for example a volume from an earlier local build of this
+image whose init finished), adopt it once by creating the marker as uid 70:
+
+```bash
+docker run --rm --network none --entrypoint touch \
+  -v <volume>:/var/lib/postgresql/data <image> \
+  /var/lib/postgresql/data/.entrypoint-wrapper-init-complete
+```
+
+Existing pac volumes made by the official image (uid 999) are not adopted
+this way; they migrate by dump and restore (see Caveats).
+
+### How init scripts run
+
+- An executable `*.sh` runs as a child process. A stop during it ends it at
+  once.
+- A non-executable `*.sh` is sourced into the wrapper's own bash, like the
+  official image, but under the wrapper's `set -eu -o pipefail` (plus
+  `inherit_errexit`): an unset variable or a failing pipeline stage fails
+  init. The official image's helper functions (`docker_process_sql` and the
+  `psql` array) do not exist here; call `psql` directly, it picks up the
+  `PG*` variables above. A sourced script shares the wrapper's variables and
+  traps, and a stop waits for its current command to finish.
+- `*.sql` runs through `psql -X -q -v ON_ERROR_STOP=1`, so the first error
+  fails init and no SQL is echoed.
+
+## Health check
+
+The image `HEALTHCHECK` runs `/usr/local/bin/healthcheck.sh` every 10 s
+(1 s during a 60 s start period, 5 retries). It runs `pg_isready` against
+`127.0.0.1:5432` as the configured superuser and database (`POSTGRES_USER`
+and `POSTGRES_DB`, or their `_FILE` variants, defaulting like the DHI
+entrypoint), so it never names a role that does not exist and the server
+logs no `FATAL` line per probe. With `log_connections=on` each probe still
+logs a connection and a disconnection line. During first-start init the
+server listens on the unix socket only, so the container is not healthy
+until init has finished.
+
+The `--start-interval` option needs Docker Engine 25 or later (and a builder
+of the same age); older engines reject the Dockerfile. A consumer that
+changes the port, or wants a different probe (pac defines its own in
+compose), overrides the health check.
 
 ## How pac consumes it
 
@@ -114,9 +209,10 @@ Changes the pac compose file needs (a later task in the pac repo):
 - The wrapper depends on DHI entrypoint internals: the `PG_VERSION` check,
   the final `exec postgres "$@"`, and `postmaster.pid`. Re-read the DHI
   entrypoint on every base digest bump; `smoke.sh` catches a behaviour change.
-- If an init script fails, the container exits with the database already
-  initialised, and the next start skips the scripts (same as the official
-  image). Recreate the data dir after fixing the script.
+- If an init script fails, or the container is stopped during init, the
+  container exits non-zero and every later start on that data dir refuses
+  (unlike the official image, which skips the scripts and starts). Remove the
+  data volume after fixing the script; see "Init state and failed init".
 - `docker restart` on a tmpfs data dir re-initialises the database (tmpfs is
   emptied), so init scripts run again, as with pac-test today.
 - Trivy reports HIGH findings with no fix yet in libraries PROJ pulls in

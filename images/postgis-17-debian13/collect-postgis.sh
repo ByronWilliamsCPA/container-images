@@ -70,13 +70,15 @@ while read -r pkg; do
   cp -L "/usr/share/doc/$pkg/copyright" "$OUT/usr/share/doc/$pkg/copyright"
 done < "$WORK/shipped.txt"
 
-# 4. Resolved versions: shipped packages plus the reference packages whose
-#    versions must match the runtime (server ABI and glibc).
+# 4. Resolved versions: shipped packages plus the builder's reference
+#    packages (server ABI and glibc). Nothing enforces a package-level match
+#    with the runtime base, whose builds carry +dhi suffixes; only the
+#    upstream versions are expected to agree (PostgreSQL 17.x, glibc 2.41).
 {
   echo "# Debian packages added to the runtime image (name version arch)"
   xargs dpkg-query -W -f '${Package} ${Version} ${Architecture}\n' \
     < "$WORK/shipped.txt"
-  echo "# Builder reference versions (must match the runtime base)"
+  echo "# Builder reference versions (not enforced to match the runtime base at package level; upstream versions should agree)"
   dpkg-query -W -f '${Package} ${Version} ${Architecture}\n' \
     postgresql-17 libc6
 } > "$DOC/packages.txt"

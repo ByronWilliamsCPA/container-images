@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -eu -o pipefail
+shopt -s inherit_errexit nullglob
 # Wrapper for the DHI postgres entrypoint, which does not implement
-# /docker-entrypoint-initdb.d. On the first start with init scripts present it
-# runs the unmodified upstream entrypoint (initdb, createdb) with the server
-# on its unix socket only, runs the scripts, stops that server, then execs the
-# upstream entrypoint. Every other start is a plain exec, so postgres ends up
-# as PID 1 exactly as without the wrapper. Never logs environment values.
+# /docker-entrypoint-initdb.d. On the first start (no cluster yet) it runs the
+# unmodified upstream entrypoint (initdb, createdb) with the server on its
+# unix socket only, runs the init scripts, stops that server, records that
+# init completed, then execs the upstream entrypoint. A later start on a
+# cluster with that record is a plain exec, so postgres ends up as PID 1
+# exactly as without the wrapper. Never logs environment values or SQL.
 #
 # #ASSUME: the upstream entrypoint skips initdb when $PGDATA/PG_VERSION exists
 #   and ends with `exec postgres "$@"`, so the background pid becomes the
@@ -17,29 +19,103 @@ set -eu -o pipefail
 UPSTREAM=/usr/local/bin/docker-entrypoint.sh
 INITDIR=/docker-entrypoint-initdb.d
 SOCKDIR=/var/run/postgresql
+# Init state lives in the data dir: it is the only path uid 70 can write
+# under a read-only rootfs, and it travels with the volume. PostgreSQL
+# ignores unknown files in the data dir root. MARKER exists only after every
+# init script succeeded and the init server stopped cleanly; SENTINEL exists
+# while init runs and stays behind if it fails or is interrupted.
+MARKER="$PGDATA/.entrypoint-wrapper-init-complete"
+SENTINEL="$PGDATA/.entrypoint-wrapper-init-incomplete"
 
-if [ "$(id -u)" -eq 0 ] || [ -s "$PGDATA/PG_VERSION" ] \
-	|| ! compgen -G "$INITDIR/*" > /dev/null; then
+if [ "$(id -u)" -eq 0 ]; then
 	exec "$UPSTREAM" "$@"
 fi
+
+refuse() {
+	echo "ENTRYPOINT-WRAPPER: refusing to start: $1" >&2
+	exit 1
+}
+
+# #CRITICAL: a half-initialised cluster must never start. Without this check
+#   PostgreSQL would run crash recovery and report healthy with only some
+#   init scripts applied (missing roles, grants or schemas).
+# #ASSUME: refusing is safer than deleting. The wrapper never removes data:
+#   a wrong guess about who created a directory, or a mount mistake, would
+#   destroy a populated database, and the half-built cluster is evidence the
+#   operator may want. Wiping the volume stays a deliberate operator step.
+# #VERIFY: smoke.sh runs a failing init script and a stop during init, and
+#   asserts both exit non-zero and that a restart on the same volume exits
+#   non-zero without ever becoming healthy.
+if [ -e "$SENTINEL" ]; then
+	refuse "first-start initialisation did not complete (an init script failed or the container was stopped during init). Remove the data volume and start again (see README)."
+fi
+if [ -s "$PGDATA/PG_VERSION" ]; then
+	if [ -e "$MARKER" ]; then
+		exec "$UPSTREAM" "$@"
+	fi
+	refuse "the data directory holds a cluster without the init-complete marker, so it is unknown whether its init scripts ran. Remove the data volume, or adopt a cluster known to be complete as described in the README."
+fi
+
+# First start: no cluster yet.
 
 # Resolve user, database and password the way upstream does (plain or _FILE),
 # into local variables only, so the upstream entrypoint sees the original env.
 read_var() {
-	local var="$1" default="$2" file_var="${1}_FILE"
+	local var="$1" default="$2" file_var="${1}_FILE" value
 	if [ -n "${!file_var:-}" ]; then
-		printf '%s' "$(< "${!file_var}")"
+		value="$(< "${!file_var}")"
 	else
-		printf '%s' "${!var:-$default}"
+		value="${!var:-$default}"
 	fi
+	printf '%s' "$value"
 }
 init_user="$(read_var POSTGRES_USER postgres)"
 init_db="$(read_var POSTGRES_DB "$init_user")"
 init_password="$(read_var POSTGRES_PASSWORD '')"
 
+pid=""
+child=""
+
+# On any exit before init completes: stop the running script and the init
+# server cleanly, mark the cluster incomplete (if initdb got far enough to
+# create one) and exit non-zero.
+fail_init() {
+	local rc=$?
+	trap - EXIT
+	trap '' TERM INT
+	set +e
+	if [ -n "$child" ]; then
+		kill -TERM "$child" 2> /dev/null
+	fi
+	if [ -n "$pid" ]; then
+		kill -TERM "$pid" 2> /dev/null
+	fi
+	if pg_ctl -D "$PGDATA" status > /dev/null 2>&1; then
+		pg_ctl -D "$PGDATA" -m fast -w -t 8 stop > /dev/null 2>&1 \
+			|| pg_ctl -D "$PGDATA" -m immediate -w -t 5 stop > /dev/null 2>&1
+	fi
+	if [ -n "$pid" ]; then
+		wait "$pid" 2> /dev/null
+	fi
+	if [ -s "$PGDATA/PG_VERSION" ]; then
+		: > "$SENTINEL" 2> /dev/null
+	fi
+	echo "ENTRYPOINT-WRAPPER: first-start initialisation failed; the data directory is marked incomplete" >&2
+	if [ "$rc" -eq 0 ]; then
+		rc=1
+	fi
+	exit "$rc"
+}
+# Bash runs a trap only between foreground commands, so every long step
+# below runs in the background and is collected with `wait`, which a trapped
+# signal interrupts at once. As PID 1 the wrapper ignores TERM and INT
+# unless a handler is installed, so install them before anything starts.
+trap fail_init EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+
 "$UPSTREAM" "$@" -c listen_addresses= &
 pid=$!
-trap 'kill -TERM "$pid" 2> /dev/null || true' TERM INT
 
 # Upstream may run a temporary server for createdb first; only the exec'd
 # final postgres writes our pid into postmaster.pid, so wait for that one.
@@ -51,6 +127,7 @@ until [ "$(head -n 1 "$PGDATA/postmaster.pid" 2> /dev/null)" = "$pid" ] \
 	fi
 	sleep 0.5
 done
+: > "$SENTINEL"
 
 export PGHOST="$SOCKDIR" PGUSER="$init_user" PGDATABASE="$init_db"
 export PGPASSWORD="$init_password"
@@ -60,15 +137,24 @@ for f in "$INITDIR"/*; do
 		*.sh)
 			if [ -x "$f" ]; then
 				echo "ENTRYPOINT-WRAPPER: running ${f##*/}"
-				"$f"
+				"$f" &
+				child=$!
+				wait "$child"
+				child=""
 			else
 				echo "ENTRYPOINT-WRAPPER: sourcing ${f##*/}"
+				# Sourced on purpose (same contract as the official image);
+				# the file is chosen at runtime, so there is nothing to follow.
+				# shellcheck source=/dev/null
 				. "$f"
 			fi
 			;;
 		*.sql)
 			echo "ENTRYPOINT-WRAPPER: running ${f##*/}"
-			psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f "$f"
+			psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=terse -f "$f" &
+			child=$!
+			wait "$child"
+			child=""
 			;;
 		*)
 			echo "ENTRYPOINT-WRAPPER: ignoring ${f##*/}"
@@ -78,7 +164,14 @@ done
 unset PGHOST PGUSER PGDATABASE PGPASSWORD init_password
 
 pg_ctl -D "$PGDATA" -m fast -w stop > /dev/null
-wait "$pid" || true
-trap - TERM INT
+# The postmaster exits 0 only after a clean shutdown; anything else fails init.
+wait "$pid"
+pid=""
+
+# Init is complete and the cluster is stopped: from here a stop signal just
+# exits. The rename is atomic, so an interruption leaves the sentinel behind
+# and the next start refuses rather than trusting a half-written record.
+trap - EXIT
+mv -f "$SENTINEL" "$MARKER"
 echo "ENTRYPOINT-WRAPPER: init scripts complete"
 exec "$UPSTREAM" "$@"

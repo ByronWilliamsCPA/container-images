@@ -4,8 +4,11 @@ Covers: every FROM pinned by sha256 digest (and the checker rejects an
 unpinned one), no :latest, no pipe-to-shell downloads, no remote ADD,
 COPY --from only from local stages, the base digest label matching the FROM
 pin, a non-root final USER, the entrypoint wrapper's shell discipline, the
-smoke script being executable, and the README documenting the pac caveats.
-These read files only; behaviour is proven by smoke.sh against a built image.
+smoke script being executable, the wrapper's init-state handling (the
+completion marker, the refusal of incomplete clusters, prompt signal exits),
+the health check naming the configured role, and the README documenting the
+pac caveats. These read files only; behaviour is proven by smoke.sh against a
+built image.
 """
 
 from __future__ import annotations
@@ -19,10 +22,12 @@ import pytest
 IMAGE_DIR = Path(__file__).parent.parent / "images" / "postgis-17-debian13"
 DOCKERFILE = IMAGE_DIR / "Dockerfile"
 WRAPPER = IMAGE_DIR / "entrypoint-wrapper.sh"
+HEALTHCHECK = IMAGE_DIR / "healthcheck.sh"
 COLLECT = IMAGE_DIR / "collect-postgis.sh"
 SMOKE = IMAGE_DIR / "smoke.sh"
 README = IMAGE_DIR / "README.md"
 
+EM_DASH = "\u2014"
 DIGEST_RE = re.compile(r"@sha256:[0-9a-f]{64}$")
 PIPE_TO_SHELL_RE = re.compile(r"\b(curl|wget)\b[^\n|]*\|\s*(ba|da|z)?sh\b")
 
@@ -153,6 +158,14 @@ class TestDockerfilePinning:
     def test_hardening_class_label(self, dockerfile: str):
         assert 'homelab.hardening.class="database"' in dockerfile
 
+    def test_healthcheck_runs_the_role_aware_script(self, dockerfile: str):
+        """A bare pg_isready probes as role postgres and logs FATAL per check."""
+        checks = [a for k, a in instructions(dockerfile) if k == "HEALTHCHECK"]
+        assert len(checks) == 1
+        assert checks[0].endswith('CMD ["/usr/local/bin/healthcheck.sh"]')
+        copies = [a for k, a in instructions(dockerfile) if k == "COPY"]
+        assert "--chmod=0755 healthcheck.sh /usr/local/bin/healthcheck.sh" in copies
+
 
 # ---------------------------------------------------------------------------
 # Shell scripts
@@ -168,7 +181,38 @@ def first_code_line(text: str) -> str:
     return ""
 
 
-@pytest.mark.parametrize("path", [WRAPPER, COLLECT, SMOKE], ids=lambda p: p.name)
+def code_lines(text: str) -> list[str]:
+    """Stripped lines that are not blank and not full-line comments."""
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+def line_index(lines: list[str], pattern: str, start: int = 0) -> int:
+    """Index of the first code line at or after start matching the regex."""
+    for index, line in enumerate(lines[start:], start):
+        if re.search(pattern, line):
+            return index
+    pytest.fail(f"no code line matches {pattern!r}")
+
+
+def function_body(lines: list[str], name: str) -> list[str]:
+    """Code lines of a top-level `name() {` ... `}` shell function."""
+    start = line_index(lines, rf"^{re.escape(name)}\(\)\s*\{{$")
+    end = lines.index("}", start)
+    return lines[start + 1 : end]
+
+
+@pytest.fixture(scope="module")
+def wrapper_lines() -> list[str]:
+    return code_lines(WRAPPER.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    "path", [WRAPPER, HEALTHCHECK, COLLECT, SMOKE], ids=lambda p: p.name
+)
 def test_scripts_have_no_pipe_to_shell(path: Path):
     """No curl|sh or wget|sh style download-and-run in any script."""
     assert not PIPE_TO_SHELL_RE.search(path.read_text(encoding="utf-8"))
@@ -187,11 +231,99 @@ class TestWrapper:
             "set -eu"
         )
 
-    def test_execs_upstream_entrypoint(self):
-        """Signals reach postgres because the wrapper replaces itself."""
-        text = WRAPPER.read_text(encoding="utf-8")
-        assert re.search(r'^\s*exec "\$UPSTREAM" "\$@"', text, re.MULTILINE)
-        assert "UPSTREAM=/usr/local/bin/docker-entrypoint.sh" in text
+    def test_execs_upstream_entrypoint(self, wrapper_lines: list[str]):
+        """Signals reach postgres because the wrapper replaces itself last."""
+        assert "UPSTREAM=/usr/local/bin/docker-entrypoint.sh" in wrapper_lines
+        assert wrapper_lines[-1] == 'exec "$UPSTREAM" "$@"'
+
+    def test_marker_lives_in_the_data_dir(self, wrapper_lines: list[str]):
+        """Init state travels with the volume (the rootfs is read-only)."""
+        assert 'MARKER="$PGDATA/.entrypoint-wrapper-init-complete"' in wrapper_lines
+        assert 'SENTINEL="$PGDATA/.entrypoint-wrapper-init-incomplete"' in wrapper_lines
+
+    def test_marker_written_only_after_init_and_clean_stop(
+        self, wrapper_lines: list[str]
+    ):
+        """Order: scripts loop, server stop, postmaster reaped, marker, exec."""
+        loop = line_index(wrapper_lines, r'^for f in "\$INITDIR"/\*; do$')
+        loop_end = wrapper_lines.index("done", loop)
+        stop = line_index(
+            wrapper_lines,
+            r'^pg_ctl -D "\$PGDATA" -m fast -w stop > /dev/null$',
+            loop_end,
+        )
+        reap = line_index(wrapper_lines, r'^wait "\$pid"$', loop_end)
+        exit_trap_off = line_index(wrapper_lines, r"^trap - EXIT$", reap)
+        marker = line_index(wrapper_lines, r'^mv -f "\$SENTINEL" "\$MARKER"$')
+        assert loop < loop_end < stop < reap < exit_trap_off < marker
+        assert marker < len(wrapper_lines) - 1
+        # Nothing else creates the marker.
+        writes = [i for i, line in enumerate(wrapper_lines) if '"$MARKER"' in line]
+        assert [i for i in writes if not wrapper_lines[i].startswith("if ")] == [marker]
+
+    def test_plain_exec_requires_marker_and_pg_version(self, wrapper_lines: list[str]):
+        """PG_VERSION alone must not count as initialised."""
+        version = line_index(
+            wrapper_lines, r'^if \[ -s "\$PGDATA/PG_VERSION" \]; then$'
+        )
+        assert wrapper_lines[version + 1] == 'if [ -e "$MARKER" ]; then'
+        assert wrapper_lines[version + 2] == 'exec "$UPSTREAM" "$@"'
+        assert wrapper_lines[version + 4].startswith("refuse ")
+        # The PG_VERSION test is never OR-ed into a plain-exec shortcut.
+        assert not [
+            line for line in wrapper_lines if "PG_VERSION" in line and "||" in line
+        ]
+
+    def test_incomplete_sentinel_refuses_before_anything_runs(
+        self, wrapper_lines: list[str]
+    ):
+        sentinel = line_index(wrapper_lines, r'^if \[ -e "\$SENTINEL" \]; then$')
+        assert wrapper_lines[sentinel + 1].startswith("refuse ")
+        first_upstream_run = line_index(wrapper_lines, r'"\$UPSTREAM" "\$@" -c')
+        assert sentinel < first_upstream_run
+        assert "exit 1" in function_body(wrapper_lines, "refuse")
+
+    def test_signal_traps_exit_nonzero(self, wrapper_lines: list[str]):
+        """TERM and INT end the wrapper, they do not just kill and carry on."""
+        traps = {
+            m.group(2): m.group(1)
+            for line in wrapper_lines
+            if (m := re.match(r"^trap '([^']*)' (TERM|INT)$", line))
+        }
+        assert traps == {"TERM": "exit 143", "INT": "exit 130"}
+
+    def test_traps_installed_before_the_init_server_starts(
+        self, wrapper_lines: list[str]
+    ):
+        """As PID 1, bash ignores TERM and INT that have no handler."""
+        start = line_index(
+            wrapper_lines, r'^"\$UPSTREAM" "\$@" -c listen_addresses= &$'
+        )
+        for pattern in (
+            r"^trap fail_init EXIT$",
+            r"^trap '.*' TERM$",
+            r"^trap '.*' INT$",
+        ):
+            assert line_index(wrapper_lines, pattern) < start
+
+    def test_exit_handler_stops_server_and_marks_incomplete(
+        self, wrapper_lines: list[str]
+    ):
+        body = function_body(wrapper_lines, "fail_init")
+        assert body[0] == "local rc=$?"
+        assert any(re.search(r"pg_ctl .*-m fast .*stop", line) for line in body)
+        assert ': > "$SENTINEL" 2> /dev/null' in body
+        assert body[-1] == 'exit "$rc"'
+        assert "rc=1" in body
+
+    def test_scripts_run_in_background_and_are_waited_on(
+        self, wrapper_lines: list[str]
+    ):
+        """A foreground child would defer the TERM/INT trap until it returns."""
+        for launch in (r'^"\$f" &$', r"^psql .* -f \"\$f\" &$"):
+            index = line_index(wrapper_lines, launch)
+            assert wrapper_lines[index + 1] == "child=$!"
+            assert wrapper_lines[index + 2] == 'wait "$child"'
 
     def test_no_eval_or_xtrace(self):
         """No eval, and no xtrace that would print environment values."""
@@ -201,6 +333,21 @@ class TestWrapper:
 
     def test_wrapper_is_the_entrypoint(self, dockerfile: str):
         assert 'ENTRYPOINT ["/usr/local/bin/entrypoint-wrapper.sh"]' in dockerfile
+
+
+class TestHealthcheck:
+    def test_starts_with_set_eu(self):
+        text = HEALTHCHECK.read_text(encoding="utf-8")
+        assert first_code_line(text).startswith("set -eu")
+
+    def test_names_configured_role_and_database(self):
+        """The probe never falls back to the OS user name as the role."""
+        lines = code_lines(HEALTHCHECK.read_text(encoding="utf-8"))
+        assert lines[-1] == (
+            'exec pg_isready -q -h 127.0.0.1 -p 5432 -U "$user" -d "$db"'
+        )
+        assert 'user="$(read_var POSTGRES_USER postgres)"' in lines
+        assert 'db="$(read_var POSTGRES_DB "$user")"' in lines
 
 
 class TestSmoke:
@@ -236,6 +383,14 @@ class TestSmoke:
         "uid 999",
         "/var/run/postgresql",
         "com.docker.dhi",
+        "proj.db",
+        "'EPSG:2992'",
+        "postgis_srs_codes",
+        "Docker Engine 25",
+        ".entrypoint-wrapper-init-complete",
+        "refusing to start",
+        "docker_process_sql",
+        "set -eu -o pipefail",
     ],
 )
 def test_readme_documents_pac_caveats(phrase: str):
@@ -243,9 +398,33 @@ def test_readme_documents_pac_caveats(phrase: str):
     assert phrase in README.read_text(encoding="utf-8")
 
 
+def test_collect_header_does_not_claim_enforced_match():
+    """Builder and runtime package versions differ (+dhi); nothing enforces it."""
+    text = COLLECT.read_text(encoding="utf-8")
+    assert "must match the runtime" not in text
+    assert "not enforced to match the runtime base" in text
+
+
+EM_DASH_FILES = sorted(p for p in IMAGE_DIR.rglob("*") if p.is_file()) + [
+    Path(__file__)
+]
+
+
 @pytest.mark.parametrize(
-    "path", [DOCKERFILE, WRAPPER, COLLECT, SMOKE, README], ids=lambda p: p.name
+    "path", EM_DASH_FILES, ids=lambda p: str(p.relative_to(IMAGE_DIR.parent.parent))
 )
 def test_no_em_dash(path: Path):
-    """Repo rule: no em-dash characters in any file."""
-    assert "—" not in path.read_text(encoding="utf-8")
+    """Repo rule: no U+2014 in this image's files or this test file.
+
+    Reads bytes and decodes UTF-8 explicitly, so the result does not depend
+    on the locale (the repo's grep-based hook does).
+    """
+    assert EM_DASH not in path.read_bytes().decode("utf-8")
+
+
+def test_em_dash_scan_covers_every_image_file():
+    """The scan picks up every file in the image directory, not a fixed list."""
+    names = {p.name for p in EM_DASH_FILES}
+    for path in (DOCKERFILE, WRAPPER, HEALTHCHECK, COLLECT, SMOKE, README):
+        assert path.name in names
+    assert Path(__file__).name in names

@@ -6,7 +6,7 @@
 # Stage 2 (builder): Debian trixie with apt, used only to install
 #   postgresql-17-postgis-3 and stage the extension plus missing libraries.
 # Stage 3 (final): runtime-base plus the staged files, the init-script
-#   wrapper entrypoint and a uid 70 data directory.
+#   wrapper entrypoint, the health check script and a uid 70 data directory.
 #
 # No syntax directive on purpose: a `# syntax=` line pulls a frontend image
 # by tag, which would be an unpinned image reference.
@@ -48,6 +48,7 @@ COPY --from=builder /out/ /
 # inherits ownership the non-root postgres user can initdb into.
 COPY --from=builder --chown=70:70 --chmod=0700 /pgdata-skel/ /var/lib/postgresql/data/
 COPY --chmod=0755 entrypoint-wrapper.sh /usr/local/bin/entrypoint-wrapper.sh
+COPY --chmod=0755 healthcheck.sh /usr/local/bin/healthcheck.sh
 
 USER 70:70
 # Fail the build if the copied libraries do not resolve against the runtime
@@ -89,7 +90,10 @@ LABEL org.opencontainers.image.title="postgis-17-debian13" \
       org.opencontainers.image.base.digest="sha256:bfc03d78fae7f3821714407687d3f3a9ef5437f1f165324c3a2304dc6d610eb4" \
       homelab.hardening.class="database"
 
+# healthcheck.sh names the configured superuser and database, so the probe
+# never logs a FATAL for a role that does not exist. --start-interval needs
+# Docker Engine 25 or later (documented in the README).
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --start-interval=1s --retries=5 \
-    CMD ["pg_isready", "-q", "-h", "127.0.0.1", "-p", "5432"]
+    CMD ["/usr/local/bin/healthcheck.sh"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint-wrapper.sh"]

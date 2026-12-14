@@ -8,9 +8,12 @@ set -eu -o pipefail
 # caps, no-new-privileges, pids-limit 256, read-only rootfs with tmpfs for the
 # data dir, /tmp and the socket dir, no published ports) with a synthetic
 # init script set, and asserts observed effects. A second run on a named
-# volume proves the init scripts do not run again after a restart.
+# volume proves the init scripts do not run again after a restart and that a
+# stop is graceful. Two more runs on named volumes prove that a failing init
+# script, or a stop during init, exits non-zero and leaves a data dir the next
+# start refuses instead of reporting healthy.
 # Prints only PASS/FAIL lines and counts; exits non-zero on any failure.
-# Creates and removes only cr-postgis-smoke-<pid>* containers and volume.
+# Creates and removes only cr-postgis-smoke-<pid>* containers and volumes.
 
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
 	echo "usage: $0 <image-ref>" >&2
@@ -20,14 +23,18 @@ IMAGE="$1"
 PREFIX="cr-postgis-smoke-$$"
 CTR="$PREFIX"
 CTR_VOL="$PREFIX-vol"
+CTR_FAIL="$PREFIX-fail"
+CTR_STOP="$PREFIX-stop"
 VOLUME="$PREFIX-data"
+VOL_FAIL="$PREFIX-fail-data"
+VOL_STOP="$PREFIX-stop-data"
 WORK="$(mktemp -d)"
 PASSES=0
 FAILS=0
 
 cleanup() {
-	docker rm -f "$CTR" "$CTR_VOL" > /dev/null 2>&1 || true
-	docker volume rm "$VOLUME" > /dev/null 2>&1 || true
+	docker rm -f "$CTR" "$CTR_VOL" "$CTR_FAIL" "$CTR_STOP" > /dev/null 2>&1 || true
+	docker volume rm "$VOLUME" "$VOL_FAIL" "$VOL_STOP" > /dev/null 2>&1 || true
 	rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -62,13 +69,27 @@ EOF
 chmod 0755 "$WORK" "$INITDIR" "$INITDIR/10-marker.sh"
 chmod 0644 "$INITDIR/20-marker.sql"
 
+# Failing init set: the first script succeeds, the second fails.
+FAILDIR="$WORK/initdb-fail"
+mkdir -p "$FAILDIR"
+printf '%s\n' 'CREATE TABLE smoke_fail_marker (n int);' \
+	'INSERT INTO smoke_fail_marker VALUES (1);' > "$FAILDIR/10-ok.sql"
+printf '%s\n' 'SELECT 1 / 0;' > "$FAILDIR/20-fail.sql"
+
+# Slow init set: a script that is still running when the container is stopped.
+SLOWDIR="$WORK/initdb-slow"
+mkdir -p "$SLOWDIR"
+printf '%s\n' '#!/usr/bin/env bash' 'sleep 60' > "$SLOWDIR/10-slow.sh"
+chmod 0755 "$FAILDIR" "$SLOWDIR" "$SLOWDIR/10-slow.sh"
+chmod 0644 "$FAILDIR/10-ok.sql" "$FAILDIR/20-fail.sql"
+
 PG_FLAGS=(-c log_error_verbosity=terse -c log_min_error_statement=panic
 	-c log_connections=on -c log_disconnections=on)
 
 run_profile() {
-	# run_profile <name> <data-mount-args...>
-	local name="$1"
-	shift
+	# run_profile <name> <init-dir> <data-mount-args...>
+	local name="$1" initdir="$2"
+	shift 2
 	docker run -d --name "$name" \
 		--cap-drop ALL --cap-add CHOWN --cap-add SETGID --cap-add SETUID \
 		--cap-add DAC_OVERRIDE --cap-add FOWNER \
@@ -77,14 +98,14 @@ run_profile() {
 		--tmpfs /tmp:mode=1777 \
 		--tmpfs /var/run/postgresql:uid=70,gid=70,mode=0775 \
 		-e POSTGRES_USER -e POSTGRES_DB -e POSTGRES_PASSWORD \
-		-v "$INITDIR:/docker-entrypoint-initdb.d:ro" \
+		-v "$initdir:/docker-entrypoint-initdb.d:ro" \
 		"$IMAGE" "${PG_FLAGS[@]}" > /dev/null
 }
 
 wait_healthy() {
 	# wait_healthy <name>: 0 when healthy, 1 on exit or timeout (120 s).
-	local name="$1" status i
-	for i in $(seq 1 120); do
+	local name="$1" status _
+	for _ in $(seq 1 120); do
 		status="$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$name" 2> /dev/null || echo gone)"
 		case "$status" in
 			"running healthy") return 0 ;;
@@ -93,6 +114,56 @@ wait_healthy() {
 		sleep 1
 	done
 	return 1
+}
+
+wait_exited() {
+	# wait_exited <name>: 0 once the container has stopped, 1 after 120 s.
+	local name="$1" status _
+	for _ in $(seq 1 240); do
+		status="$(docker inspect -f '{{.State.Status}}' "$name" 2> /dev/null || echo gone)"
+		case "$status" in
+			exited | dead | gone) return 0 ;;
+		esac
+		sleep 0.5
+	done
+	return 1
+}
+
+exit_code() {
+	docker inspect -f '{{.State.ExitCode}}' "$1" 2> /dev/null || echo ERR
+}
+
+health() {
+	docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$1" 2> /dev/null || echo ERR
+}
+
+timed_stop() {
+	# timed_stop <name>: docker stop with a 10 s grace; prints elapsed seconds.
+	local start
+	start="$(date +%s)"
+	docker stop -t 10 "$1" > /dev/null
+	echo "$(($(date +%s) - start))"
+}
+
+refused_restart() {
+	# refused_restart <name> <label>: a restart on the same data must exit
+	# non-zero, refuse with the wrapper message and never run crash recovery.
+	local name="$1" label="$2" code
+	docker start "$name" > /dev/null
+	if wait_exited "$name"; then code="$(exit_code "$name")"; else code=timeout; fi
+	case "$code" in
+		0 | timeout | ERR) fail "$label: restart exits non-zero" ;;
+		*) pass "$label: restart exits non-zero" ;;
+	esac
+	if [ "$(health "$name")" = healthy ]; then
+		fail "$label: restart never healthy"
+	else
+		pass "$label: restart never healthy"
+	fi
+	check "$label: restart refuses the incomplete data dir" \
+		"$(log_count "$name" 'ENTRYPOINT-WRAPPER: refusing to start')" "1"
+	check "$label: restart runs no crash recovery" \
+		"$(log_count "$name" 'automatic recovery in progress')" "0"
 }
 
 sql() {
@@ -110,7 +181,7 @@ log_count() {
 # ---------------------------------------------------------------------------
 # Run 1: tmpfs data dir, full assertion set.
 # ---------------------------------------------------------------------------
-run_profile "$CTR" --tmpfs /var/lib/postgresql/data:uid=70,gid=70,mode=0700
+run_profile "$CTR" "$INITDIR" --tmpfs /var/lib/postgresql/data:uid=70,gid=70,mode=0700
 if wait_healthy "$CTR"; then pass "healthy"; else fail "healthy"; fi
 
 check "no published ports" "$(docker port "$CTR" | wc -l)" "0"
@@ -126,6 +197,9 @@ check "ST_Transform 4326->2992 x" \
 	"$(sql "$CTR" 'SELECT round(ST_X(ST_Transform(ST_SetSRID(ST_MakePoint(-123.0, 44.9), 4326), 2992)))')" "664715"
 check "ST_Transform 4326->2992 y" \
 	"$(sql "$CTR" 'SELECT round(ST_Y(ST_Transform(ST_SetSRID(ST_MakePoint(-123.0, 44.9), 4326), 2992)))')" "1158050"
+# No proj.db is shipped (README "Not included"): the EPSG registry is empty.
+check "no proj.db: postgis_srs_codes is empty" \
+	"$(sql "$CTR" "SELECT count(*) FROM postgis_srs_codes('EPSG')")" "0"
 check "pg_trgm similarity works" \
 	"$(sql "$CTR" "SELECT similarity('postgis', 'postgres') > 0")" "t"
 check "init .sh ran once (marker rows 1)" \
@@ -161,6 +235,14 @@ check "no sentinel SQL in log" "$(log_count "$CTR" "$sentinel")" "0"
 check "no password in log" "$(log_count "$CTR" "$POSTGRES_PASSWORD")" "0"
 check "init scripts announced once" "$(log_count "$CTR" 'ENTRYPOINT-WRAPPER: running init scripts')" "1"
 
+# The image HEALTHCHECK names the configured role (smoke, not postgres), so
+# health probes must not log FATAL. Let several health intervals pass first.
+# A probe that lands in the few milliseconds of server startup gets "the
+# database system is starting up", which is not what this guards against.
+sleep 25
+check "no FATAL in log after health intervals" \
+	"$(docker logs "$CTR" 2>&1 | grep -F 'FATAL' | grep -c -v -F 'the database system is starting up' || true)" "0"
+
 ldd_out="$(docker exec "$CTR" ldd /usr/lib/postgresql/17/lib/postgis-3.so 2>&1 || echo ERR)"
 case "$ldd_out" in
 	*"not found"* | ERR) fail "postgis-3.so libraries resolve" ;;
@@ -171,7 +253,7 @@ esac
 # Run 2: named volume, same profile; init must not repeat after a restart.
 # ---------------------------------------------------------------------------
 docker volume create "$VOLUME" > /dev/null
-run_profile "$CTR_VOL" -v "$VOLUME:/var/lib/postgresql/data"
+run_profile "$CTR_VOL" "$INITDIR" -v "$VOLUME:/var/lib/postgresql/data"
 if wait_healthy "$CTR_VOL"; then pass "volume run healthy"; else fail "volume run healthy"; fi
 check "volume run marker rows 2 before restart" \
 	"$(sql "$CTR_VOL" 'SELECT count(*) FROM smoke_marker')" "2"
@@ -181,6 +263,51 @@ check "volume run marker rows 2 after restart" \
 	"$(sql "$CTR_VOL" 'SELECT count(*) FROM smoke_marker')" "2"
 check "volume run init announced once across restart" \
 	"$(log_count "$CTR_VOL" 'ENTRYPOINT-WRAPPER: running init scripts')" "1"
+
+# Graceful stop: SIGINT reaches postgres as PID 1, which shuts down fast.
+elapsed="$(timed_stop "$CTR_VOL")"
+if [ "$elapsed" -lt 10 ]; then pass "volume run stop under 10 s"; else fail "volume run stop under 10 s"; fi
+check "volume run stop exit code 0" "$(exit_code "$CTR_VOL")" "0"
+
+# ---------------------------------------------------------------------------
+# Run 3: a failing init script must fail the container, and the next start on
+# the same volume must refuse rather than report healthy.
+# ---------------------------------------------------------------------------
+docker volume create "$VOL_FAIL" > /dev/null
+run_profile "$CTR_FAIL" "$FAILDIR" -v "$VOL_FAIL:/var/lib/postgresql/data"
+if wait_exited "$CTR_FAIL"; then code="$(exit_code "$CTR_FAIL")"; else code=timeout; fi
+case "$code" in
+	0 | timeout | ERR) fail "failing init: container exits non-zero" ;;
+	*) pass "failing init: container exits non-zero" ;;
+esac
+refused_restart "$CTR_FAIL" "failing init"
+
+# ---------------------------------------------------------------------------
+# Run 4: a stop while an init script runs must stop the init server and exit
+# non-zero promptly (no SIGKILL), and the next start must refuse.
+# ---------------------------------------------------------------------------
+docker volume create "$VOL_STOP" > /dev/null
+run_profile "$CTR_STOP" "$SLOWDIR" -v "$VOL_STOP:/var/lib/postgresql/data"
+for _ in $(seq 1 240); do
+	if [ "$(log_count "$CTR_STOP" 'ENTRYPOINT-WRAPPER: running 10-slow.sh')" -ge 1 ]; then
+		break
+	fi
+	sleep 0.5
+done
+# Upstream's temporary createdb server already logged one shutdown line.
+shutdowns="$(log_count "$CTR_STOP" 'database system is shut down')"
+elapsed="$(timed_stop "$CTR_STOP")"
+if [ "$elapsed" -le 5 ]; then pass "stop during init within 5 s"; else fail "stop during init within 5 s"; fi
+case "$(exit_code "$CTR_STOP")" in
+	0 | 137 | ERR) fail "stop during init exits non-zero without SIGKILL" ;;
+	*) pass "stop during init exits non-zero without SIGKILL" ;;
+esac
+if [ "$(log_count "$CTR_STOP" 'database system is shut down')" -gt "$shutdowns" ]; then
+	pass "stop during init shuts the init server down"
+else
+	fail "stop during init shuts the init server down"
+fi
+refused_restart "$CTR_STOP" "stop during init"
 
 echo "SUMMARY pass=$PASSES fail=$FAILS"
 if [ "$FAILS" -ne 0 ]; then
