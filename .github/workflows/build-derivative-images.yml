@@ -1,0 +1,446 @@
+# yamllint disable rule:line-length
+# =============================================================================
+# Build, Verify and Scan Custom Derivative Images (build only, never published)
+# =============================================================================
+# Builds every custom_derivative catalog entry (a Dockerfile under images/,
+# layered on a digest-pinned mirror base), then verifies it:
+#
+#   1. build the row's Dockerfile into the runner's local Docker daemon
+#      (`docker buildx build --load`; nothing is pushed anywhere),
+#   2. run the image's own smoke.sh against the local tag. For the PostGIS
+#      derivative this is the behavioural guard for the entrypoint wrapper's
+#      dependence on DHI base entrypoint internals, so it runs on every PR
+#      that touches the base digest in catalog/images.yaml,
+#   3. run the same Trivy gate as mirror-hardened-images.yml (severities,
+#      exit code, ignore-unfixed and CVE exceptions from catalog/policies.yaml
+#      via load_scanner_policy.py, nothing hardcoded here),
+#   4. generate a CycloneDX SBOM with the same pinned Syft image the mirror
+#      uses and keep it as a short-lived workflow artifact.
+#
+# What this workflow does NOT do, by decision: it never pushes to a registry,
+# never signs or attests, and never logs in to a registry. It has no
+# packages or id-token permission and uses no secrets. Every matrix row is
+# built and verified whatever its derivative.publish_enabled value; a row with
+# publish_enabled: true is still verified and then fails the job, because no
+# publish path exists here. Publishing and Cosign signing of derivatives are a
+# follow-up that needs an explicit owner decision and its own reviewed change.
+#
+# This check is path-filtered, so it must not be made a required status check
+# (a path-filtered required check never reports on other PRs and blocks them;
+# see validate-catalog-schema.yml).
+# =============================================================================
+
+name: Build Derivative Images
+
+on:
+  pull_request:
+    paths:
+      - 'images/postgis-17-debian13/**'
+      - 'catalog/images.yaml'
+      - 'scripts/build_matrix.py'
+      - 'scripts/validate_catalog_schema.py'
+      - 'scripts/dockerfile_pins.py'
+      - '.github/workflows/build-derivative-images.yml'
+
+  workflow_dispatch:
+
+  # Weekly rebuild: the builder stage installs current Debian trixie packages,
+  # so a rebuild picks up Debian security fixes and re-runs the gate against a
+  # fresh vulnerability database. Monday, after the Sunday mirror run.
+  schedule:
+    - cron: '30 4 * * 1'  # Weekly, Monday 4:30 AM UTC
+
+# Superseded PR runs are cancelled; scheduled and manual runs are not.
+concurrency:
+  group: build-derivative-images-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Same Syft image and pin as mirror-hardened-images.yml; bump both together.
+  SYFT_VERSION: "v1.44.0"
+  # #ASSUME anchore/syft:v1.44.0 resolves to the digest pinned below.
+  # #VERIFY when bumping SYFT_VERSION, refresh SYFT_SHA256 with
+  #   `crane digest anchore/syft:v<ver>` and update this value and the mirror's.
+  SYFT_SHA256: "86fde6445b483d902fe011dd9f68c4987dd94e07da1e9edc004e3c2422650de6"  # pragma: allowlist secret
+
+permissions: {}
+
+jobs:
+  # ===========================================================================
+  # Prepare: validate the catalog and build the derivative matrix
+  # ===========================================================================
+  prepare:
+    name: Validate catalog + build derivative matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    outputs:
+      derivative_matrix: ${{ steps.build-matrix.outputs.derivative_matrix }}
+      derivative_count: ${{ steps.build-matrix.outputs.derivative_count }}
+
+    steps:
+      # egress-policy: block deferred pending allowed-endpoints verification (see #18)
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: |
+          # --only-binary :all: refuses source distributions, so a compromised
+          # or typo-squatted sdist cannot execute setup.py on the runner
+          # (sonar githubactions:S8541). PyYAML 6.0.3 publishes cp312 wheels.
+          pip install "pyyaml==6.0.3" --only-binary :all: --quiet
+
+      # The validator checks every derivative's Dockerfile exists, every FROM
+      # is digest pinned and the runtime FROM matches derivative.base.
+      - name: Validate catalog schema (exit gate)
+        run: python3 scripts/validate_catalog_schema.py catalog/images.yaml
+
+      # Emits derivative_matrix and derivative_count only. Rows with
+      # publish_enabled: false are included on purpose: they are built and
+      # verified here, and the build job carries the flag per row.
+      - name: Build derivative matrix from catalog
+        id: build-matrix
+        run: python3 scripts/build_matrix.py catalog/images.yaml --derivatives
+
+  # ===========================================================================
+  # Build, smoke-test, scan and SBOM each derivative (no publish)
+  # ===========================================================================
+  build:
+    name: "Build ${{ matrix.id }} (no publish)"
+    needs: prepare
+    # An empty matrix makes `fromJson` fail the run; skip cleanly instead.
+    if: needs.prepare.outputs.derivative_count != '0'
+    # #ASSUME ubuntu-latest ships Docker Engine 25+ with the buildx plugin
+    #   (the image HEALTHCHECK uses --start-interval, which older engines
+    #   reject) and enough disk for the builder stage and four smoke runs.
+    # #VERIFY the "Check Docker engine and buildx" step prints both versions
+    #   and fails fast below Engine 25; on a runner image change, re-read
+    #   https://github.com/actions/runner-images for the Docker version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.derivative_matrix) }}
+
+    steps:
+      # egress-policy: block deferred pending allowed-endpoints verification (see #18)
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Matrix values come from the catalog, which a PR can edit, so each one
+      # is shape-checked before it is used as a path, a tag or a build flag.
+      # The local tag has no registry host: it names an image in this runner's
+      # daemon only, and no step here can push it.
+      - name: Check build inputs
+        id: inputs
+        env:
+          ROW_ID: ${{ matrix.id }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          BUILD_CONTEXT: ${{ matrix.context }}
+          BASE_REF: ${{ matrix.base_ref }}
+          BASE_DIGEST: ${{ matrix.base_digest }}
+          PLATFORM: ${{ matrix.platform }}
+          PUBLISH_ENABLED: ${{ matrix.publish_enabled }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          printf '%s' "${ROW_ID}" | grep -Eq '^[a-z0-9][a-z0-9._-]{0,63}$' \
+            || fail "matrix id has an unexpected shape"
+          printf '%s' "${BUILD_CONTEXT}" | grep -Eq '^images/[A-Za-z0-9._-]+$' \
+            || fail "build context must be images/<name>"
+          case "${BUILD_CONTEXT}" in */..|*/.) fail "build context must be images/<name>" ;; esac
+          [ "${DOCKERFILE}" = "${BUILD_CONTEXT}/Dockerfile" ] \
+            || fail "dockerfile must be <context>/Dockerfile"
+          [ -f "${DOCKERFILE}" ] || fail "dockerfile not found: ${DOCKERFILE}"
+          printf '%s' "${BASE_DIGEST}" | grep -Eq '^sha256:[0-9a-f]{64}$' \
+            || fail "base digest has an unexpected shape"
+          printf '%s' "${PLATFORM}" | grep -Eq '^linux/(amd64|arm64)$' \
+            || fail "platform must be linux/amd64 or linux/arm64"
+          case "${PUBLISH_ENABLED}" in
+            true | false) ;;
+            *) fail "publish_enabled must be true or false" ;;
+          esac
+
+          echo "Building ${ROW_ID} from ${DOCKERFILE} on ${BASE_REF}@${BASE_DIGEST}"
+          echo "publish_enabled=${PUBLISH_ENABLED}: this workflow builds only and never publishes"
+          {
+            echo "image_ref=derivative-ci/${ROW_ID}:${GITHUB_SHA}"
+            echo "sbom_file=sbom-${ROW_ID}.cdx.json"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Check Docker engine and buildx
+        run: |
+          docker buildx version
+          ENGINE="$(docker version --format '{{.Server.Version}}')"
+          echo "Docker Engine ${ENGINE}"
+          if [ "${ENGINE%%.*}" -lt 25 ]; then
+            echo "::error::Docker Engine ${ENGINE} is older than 25; the image HEALTHCHECK needs --start-interval"
+            exit 1
+          fi
+
+      # #ASSUME the digest-pinned bases pull anonymously at build time:
+      #   ghcr.io/byronwilliamscpa/dhi-postgres (a public GHCR package) and
+      #   docker.io/library/debian (subject to the shared anonymous Docker Hub
+      #   rate limit on GitHub-hosted runners).
+      # #VERIFY a pull failure (401/403 from GHCR, 429 from Docker Hub) fails
+      #   this step; re-run it, and check the GHCR package is still public.
+      # #ASSUME deb.debian.org and security.debian.org are reachable from the
+      #   runner; the builder stage installs current trixie packages (no
+      #   snapshot pin), so two builds can ship different package versions.
+      # #VERIFY the build log lists the resolved versions (search for
+      #   `collect-postgis:`); the image records them in packages.txt.
+      # #ASSUME the base digest in catalog/images.yaml and the Dockerfile
+      #   runtime FROM stay in step (validate_catalog_schema.py enforces it).
+      # #VERIFY the label check below compares the built image's
+      #   org.opencontainers.image.base.digest with the catalog row.
+      - name: Build image (local daemon only, no push)
+        env:
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          BUILD_CONTEXT: ${{ matrix.context }}
+          PLATFORM: ${{ matrix.platform }}
+          BASE_DIGEST: ${{ matrix.base_digest }}
+          IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
+        run: |
+          docker buildx build \
+            --load \
+            --platform "${PLATFORM}" \
+            --file "${DOCKERFILE}" \
+            --tag "${IMAGE_REF}" \
+            "${BUILD_CONTEXT}"
+
+          LABEL_DIGEST="$(docker image inspect \
+            --format '{{ index .Config.Labels "org.opencontainers.image.base.digest" }}' \
+            "${IMAGE_REF}")"
+          if [ "${LABEL_DIGEST}" != "${BASE_DIGEST}" ]; then
+            echo "::error::Built image base.digest label (${LABEL_DIGEST}) does not match the catalog base digest (${BASE_DIGEST})"
+            exit 1
+          fi
+          echo "Base digest label matches the catalog: ${BASE_DIGEST}"
+          docker image inspect --format 'Local image id: {{.Id}}' "${IMAGE_REF}"
+
+      # smoke.sh builds nothing, prints only PASS/FAIL lines and counts, uses
+      # synthetic credentials and removes only the containers and volumes it
+      # created. It exits non-zero on any failed assertion.
+      # #ASSUME the smoke script's time bounds (healthy within 120 s, a stop
+      #   under 10 s, a stop during init within 5 s) hold on a shared
+      #   GitHub-hosted runner, as they do on a local workstation.
+      # #VERIFY a FAIL line naming a time bound: re-run the job once; if it
+      #   fails again it is a behaviour change in the wrapper or the DHI base
+      #   entrypoint, not runner noise.
+      - name: Run smoke test
+        env:
+          BUILD_CONTEXT: ${{ matrix.context }}
+          IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
+        run: |
+          SMOKE="./${BUILD_CONTEXT}/smoke.sh"
+          if [ ! -x "${SMOKE}" ]; then
+            echo "::error::${SMOKE} is missing or not executable; every derivative needs a smoke test"
+            exit 1
+          fi
+          "${SMOKE}" "${IMAGE_REF}"
+
+      # ---- scanner policy (catalog/policies.yaml is the source of truth) ----
+      # Same loader and same policy as the mirror jobs, so this workflow and
+      # mirror-hardened-images.yml cannot drift apart on what "blocking" means.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: |
+          # --only-binary :all: refuses source distributions, so a compromised
+          # or typo-squatted sdist cannot execute setup.py on the runner
+          # (sonar githubactions:S8541). PyYAML 6.0.3 publishes cp312 wheels.
+          pip install "pyyaml==6.0.3" --only-binary :all: --quiet
+
+      - name: Load scanner policy
+        id: policy
+        env:
+          IMAGE_ID: ${{ matrix.id }}
+        run: |
+          python3 scripts/load_scanner_policy.py \
+            --policy-file catalog/policies.yaml \
+            --image-id "${IMAGE_ID}" \
+            --trivyignore-out .trivyignore
+
+      # ---- record: full-severity SARIF, kept as an artifact -----------------
+      # Deliberately exit-code 0, as in the mirror: this step never decides
+      # anything; it keeps every finding visible, including the unfixable ones
+      # the gate ignores. TRIVY_IMAGE_SRC=docker makes Trivy read the image
+      # from the local daemon only, never from a registry with the same name.
+      # #ASSUME the Trivy vulnerability DB download (trivy-action's default
+      #   source) is reachable; the DHI base alone carries unfixed CRITICAL
+      #   and HIGH findings, which the gate ignores under ignore_unfixed.
+      # #VERIFY a DB download failure fails this step; re-run. Compare the
+      #   SARIF artifact with the previous run when counts jump.
+      - name: Scan image with Trivy (SARIF record)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          image-ref: ${{ steps.inputs.outputs.image_ref }}
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: '0'
+        env:
+          TRIVY_IMAGE_SRC: docker
+
+      - name: Upload Trivy SARIF artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        with:
+          name: trivy-sarif-derivative-${{ matrix.id }}
+          path: trivy-results.sarif
+          retention-days: 14
+          if-no-files-found: warn
+
+      # ---- gate: the same inputs as the mirror's promotion gate -------------
+      # Table format so a failing run names the blocking CVEs in the job log
+      # and step summary.
+      - name: Trivy gate
+        id: gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          # The SARIF step above already ran setup-trivy in this job, and that
+          # action appends the binary dir to $GITHUB_PATH, which persists across
+          # steps. Re-running setup here would redownload for no gain.
+          skip-setup-trivy: true
+          image-ref: ${{ steps.inputs.outputs.image_ref }}
+          format: table
+          output: trivy-gate.txt
+          exit-code: '1'
+          severity: ${{ steps.policy.outputs.trivy_severities }}
+          ignore-unfixed: ${{ steps.policy.outputs.trivy_ignore_unfixed }}
+          trivyignores: ${{ steps.policy.outputs.trivyignore_file }}
+        env:
+          TRIVY_IMAGE_SRC: docker
+
+      - name: Report gate findings
+        if: always() && hashFiles('trivy-gate.txt') != ''
+        env:
+          GATE_RESULT: ${{ steps.gate.outcome }}
+          IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
+          SEVERITIES: ${{ steps.policy.outputs.trivy_severities }}
+          IGNORE_UNFIXED: ${{ steps.policy.outputs.trivy_ignore_unfixed }}
+          EXCEPTIONS: ${{ steps.policy.outputs.trivy_exception_count }}
+        run: |
+          {
+            echo "### Trivy gate: ${GATE_RESULT}"
+            echo ""
+            echo "- Scanned: \`${IMAGE_REF}\` (local build, not published)"
+            echo "- Blocking severities: ${SEVERITIES}"
+            echo "- Ignore unfixed: ${IGNORE_UNFIXED}"
+            echo "- Active CVE exceptions: ${EXCEPTIONS}"
+            echo ""
+            echo '```'
+            cat trivy-gate.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+          if [ "${GATE_RESULT}" != "success" ]; then
+            SCOPE="finding(s)"
+            if [ "${IGNORE_UNFIXED}" = "true" ]; then
+              SCOPE="finding(s) with a fix available upstream"
+            fi
+            echo "::error::Gate failed: ${IMAGE_REF} has ${SEVERITIES}" \
+              "${SCOPE}. Findings are listed in the step summary."
+          fi
+
+      # #ASSUME anchore/syft:${SYFT_VERSION} resolves to the digest in SYFT_SHA256.
+      # #VERIFY when bumping SYFT_VERSION, refresh SYFT_SHA256 with
+      #   `crane digest anchore/syft:v<ver>` and update the env block.
+      # The docker: scheme makes Syft read the local daemon image only.
+      - name: Generate SBOM with Syft
+        id: sbom
+        env:
+          IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
+          SBOM_FILE: ${{ steps.inputs.outputs.sbom_file }}
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            "anchore/syft:${SYFT_VERSION}@sha256:${SYFT_SHA256}" \
+            "docker:${IMAGE_REF}" \
+            -o cyclonedx-json > "${SBOM_FILE}"
+
+          COMPONENTS=$(jq '.components | length' "${SBOM_FILE}")
+          echo "SBOM components: ${COMPONENTS}"
+          echo "components=${COMPONENTS}" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-derivative-${{ matrix.id }}
+          path: ${{ steps.inputs.outputs.sbom_file }}
+          retention-days: 14
+          if-no-files-found: error
+
+      # This workflow has no publish path. A row with publish_enabled: true was
+      # still built and verified above, but the job fails here so nobody reads
+      # a green run as "published". Publishing needs its own reviewed change.
+      - name: Refuse publish-enabled rows
+        env:
+          ROW_ID: ${{ matrix.id }}
+          PUBLISH_ENABLED: ${{ matrix.publish_enabled }}
+        run: |
+          if [ "${PUBLISH_ENABLED}" != "false" ]; then
+            echo "::error::${ROW_ID} has derivative.publish_enabled: ${PUBLISH_ENABLED}," \
+              "but this workflow never publishes. Publishing and signing need an" \
+              "owner-approved workflow change; until then keep publish_enabled: false."
+            exit 1
+          fi
+          echo "${ROW_ID}: publish_enabled is false; build only, nothing published."
+
+      - name: Write job summary
+        if: always()
+        env:
+          ROW_ID: ${{ matrix.id }}
+          BASE_REF: ${{ matrix.base_ref }}
+          BASE_DIGEST: ${{ matrix.base_digest }}
+          PUBLISH_ENABLED: ${{ matrix.publish_enabled }}
+          IMAGE_REF: ${{ steps.inputs.outputs.image_ref }}
+          GATE_RESULT: ${{ steps.gate.outcome }}
+          SBOM_COMPONENTS: ${{ steps.sbom.outputs.components }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "${PUBLISH_ENABLED}" = "false" ]; then
+            MODE="build only, publishing disabled (publish_enabled: false)"
+          else
+            MODE="publish_enabled: ${PUBLISH_ENABLED}, but this workflow has no publish path; row refused"
+          fi
+          {
+            echo "## Derivative ${ROW_ID}"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Mode | ${MODE} |"
+            echo "| Base | \`${BASE_REF}@${BASE_DIGEST}\` |"
+            echo "| Local tag | \`${IMAGE_REF}\` (runner daemon only) |"
+            echo "| Trivy gate | ${GATE_RESULT:-not run} |"
+            echo "| SBOM components | ${SBOM_COMPONENTS:-not generated} |"
+            echo "| Job status | ${JOB_STATUS} |"
+            echo ""
+            echo "Nothing was pushed, signed or attested by this run."
+          } >> "${GITHUB_STEP_SUMMARY}"

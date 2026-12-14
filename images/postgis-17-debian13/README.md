@@ -8,9 +8,10 @@ project, which is Debian 11 (end of support) with a much larger set of open
 CVEs.
 
 This is a custom derivative, not DHI-attested content: the Debian packages it
-adds were built by Debian, not by DHI. Nothing here is published yet; the
-catalog entry, build workflow, SBOM, signing and scheduled rebuild are later
-tasks.
+adds were built by Debian, not by DHI. Nothing here is published yet: the
+catalog entry is build-only (`derivative.publish_enabled: false`), and CI
+builds, smoke-tests and scans the image without publishing it (see "CI").
+Publishing and signing are later tasks.
 
 ## What it ships
 
@@ -76,6 +77,26 @@ a restart and a stop, then with a failing init script and with a stop during
 init (each on its own named volume, each followed by a restart that must be
 refused). It removes only the `cr-postgis-smoke-<pid>*` containers and
 volumes it created.
+
+## CI
+
+`.github/workflows/build-derivative-images.yml` builds this image on a
+GitHub-hosted runner, into that runner's local Docker daemon only, then:
+
+- runs `smoke.sh` against the local tag,
+- runs the same Trivy gate as the mirror workflow (CRITICAL and HIGH block,
+  unfixed findings ignored, exceptions from `catalog/policies.yaml`), and
+- uploads a CycloneDX SBOM as a workflow artifact kept for 14 days.
+
+It runs on pull requests that change this directory, `catalog/images.yaml`
+(where the base digest lives) or the catalog scripts, weekly so a rebuild
+picks up Debian security fixes, and on manual dispatch.
+
+The workflow does not push the image anywhere, sign it or log in to a
+registry, so there is no published digest yet. Publishing and signing need an
+explicit owner decision and a separate change; until then the catalog keeps
+`derivative.publish_enabled: false`, and the workflow fails any row set to
+`true`.
 
 ## The entrypoint wrapper
 

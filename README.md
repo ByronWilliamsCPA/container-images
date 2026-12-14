@@ -172,6 +172,17 @@ means build-only: no workflow may publish or promote that image, and a build
 workflow must check the flag on every matrix row. A derivative is not
 DHI-attested content, so it is never described as a DHI image.
 
+`.github/workflows/build-derivative-images.yml` builds every derivative row
+into the runner's local Docker daemon, runs the image's `smoke.sh` against it,
+applies the same Trivy gate as the mirror (thresholds, `ignore_unfixed` and
+CVE exceptions from `catalog/policies.yaml`) and keeps a CycloneDX SBOM as a
+14-day workflow artifact. It runs on pull requests that touch the derivative,
+the catalog or the matrix and validator scripts, weekly (Monday 4:30 AM UTC)
+and on manual dispatch. It is build, smoke and scan only: it never pushes,
+signs or logs in to a registry, and it fails any row whose `publish_enabled`
+is `true`, because it has no publish path. Publishing and signing derivatives
+are not implemented and need an explicit owner decision.
+
 ### Scanning gates promotion
 
 The mirror resolves the upstream digest, scans **that digest** with Trivy, and
