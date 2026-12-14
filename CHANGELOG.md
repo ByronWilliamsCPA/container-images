@@ -114,6 +114,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `.github/workflows/build-derivative-images.yml`: builds each `custom_derivative`
+  row from `build_matrix.py --derivatives` into the runner's local Docker daemon,
+  runs the image's `smoke.sh`, applies the same Trivy gate as the mirror
+  (severities, `ignore_unfixed` and CVE exceptions from `catalog/policies.yaml`),
+  and uploads a CycloneDX SBOM (Syft, same pinned image as the mirror) as a 14-day
+  artifact. Runs on path-filtered pull requests, weekly and on manual dispatch.
+  Build, smoke and scan only: it never pushes, signs, attests or logs in to a
+  registry, has only `contents: read`, builds every row whatever its
+  `publish_enabled`, and fails a row whose `publish_enabled` is `true`. Publishing
+  and signing derivatives are not implemented. `tests/test_build_derivative_workflow.py`
+  pins these properties.
+- `postgis-17-debian13`, the first `custom_derivative` catalog entry: PostGIS 3.5
+  core on the mirrored `dhi-postgres:17-debian13`, built from
+  `images/postgis-17-debian13/`. It is build-only (`derivative.publish_enabled:
+  false`): nothing publishes or promotes it yet, and the mirror matrix output is
+  unchanged. The schema validator now enforces the derivative contract (Dockerfile
+  exists, every `FROM` digest pinned, runtime base digest matches the declared
+  base, base is a mirror entry), `scripts/dockerfile_pins.py` holds the shared
+  `FROM` parsing, `build_matrix.py --derivatives` emits `derivative_matrix`, and
+  `check_mirror_drift.py` ignores derivative entries.
 - `dhi-grafana-124` (`dhi.io/grafana:12.4-debian13`, Grafana 12.4.16) and
   `dhi-prometheus-316` (`dhi.io/prometheus:3.16-debian13`, Prometheus 3.16.0).
   The Grafana 11.6 and 12.3 lines and the Prometheus 3.8 line are frozen at DHI

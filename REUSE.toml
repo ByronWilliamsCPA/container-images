@@ -17,6 +17,15 @@ path = [
 SPDX-License-Identifier = "MIT"
 SPDX-FileCopyrightText = "2025 Byron Williams"
 
+# Custom derivative image build files (Dockerfiles, shell scripts) - MIT
+[[annotations]]
+path = [
+    "images/**/Dockerfile",
+    "images/**/*.sh",
+]
+SPDX-License-Identifier = "MIT"
+SPDX-FileCopyrightText = "2025 Byron Williams"
+
 # Catalog data (YAML configuration) - MIT
 [[annotations]]
 path = [

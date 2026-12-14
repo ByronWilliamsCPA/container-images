@@ -17,7 +17,11 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import build_matrix  # noqa: E402
 import validate_catalog_schema  # noqa: E402
-from build_matrix import build_include, resolve_output_path  # noqa: E402
+from build_matrix import (  # noqa: E402
+    build_include,
+    is_custom_derivative,
+    resolve_output_path,
+)
 
 # ---------------------------------------------------------------------------
 # resolve_output_path: the four branches the .snyk suppression depends on
@@ -319,3 +323,283 @@ class TestMain:
             if "=" in line
             for k, v in [line.split("=", 1)]
         }
+
+
+# ---------------------------------------------------------------------------
+# custom_derivative entries: never in the mirror matrix, own output for A3 T3
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).parent.parent
+REAL_CATALOG = REPO_ROOT / "catalog" / "images.yaml"
+MIRROR_KEYS = (
+    "dhi_matrix",
+    "distroless_matrix",
+    "vendor_matrix",
+    "dhi_count",
+    "distroless_count",
+    "vendor_count",
+)
+
+
+def _derivative_image(**overrides) -> dict:
+    img = {
+        "id": "postgis-test",
+        "source_tier": "primary",
+        "criticality": "high",
+        "disposition": "custom_derivative",
+        "image_modification": {"strategy": "custom_derivative"},
+        "derivative": {
+            "dockerfile": "images/postgis-test/Dockerfile",
+            "context": "images/postgis-test",
+            "base": {"id": "dhi-alpha", "digest": "sha256:" + "e" * 64},
+            "publish_enabled": False,
+        },
+        "ghcr": {"name": "postgis", "tag": "17-debian13"},
+        "platform_compatibility": {
+            "default": "linux/amd64",
+            "supported": ["linux/amd64"],
+        },
+    }
+    img.update(overrides)
+    return img
+
+
+def _alpha_image() -> dict:
+    return {
+        "id": "dhi-alpha",
+        "source_tier": "primary",
+        "criticality": "high",
+        "upstream": {"registry": "dhi.io", "name": "alpha", "tag": "1"},
+        "ghcr": {"name": "dhi-alpha", "tag": "1"},
+        "platform_compatibility": {
+            "default": "linux/amd64",
+            "supported": ["linux/amd64"],
+        },
+    }
+
+
+def _run(tmp_path, monkeypatch, capsys, catalog: dict, **kwargs) -> dict[str, str]:
+    p = tmp_path / "images.yaml"
+    p.write_text(yaml.safe_dump(catalog))
+    monkeypatch.setattr(build_matrix, "CATALOG_PATH", p)
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    build_matrix.main(**kwargs)
+    return {
+        k: v
+        for line in capsys.readouterr().out.splitlines()
+        if "=" in line
+        for k, v in [line.split("=", 1)]
+    }
+
+
+class TestDerivativeExcludedFromMirror:
+    def test_derivative_is_in_no_mirror_matrix(self, tmp_path, monkeypatch, capsys):
+        parsed = _run(
+            tmp_path,
+            monkeypatch,
+            capsys,
+            {"images": [_alpha_image(), _derivative_image()]},
+        )
+        for key in ("dhi_matrix", "distroless_matrix", "vendor_matrix"):
+            ids = [r["id"] for r in json.loads(parsed[key])["include"]]
+            assert "postgis-test" not in ids
+        assert parsed["dhi_count"] == "1"
+
+    def test_mirror_output_is_unchanged_by_a_derivative_entry(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        without = _run(tmp_path, monkeypatch, capsys, {"images": [_alpha_image()]})
+        with_derivative = _run(
+            tmp_path,
+            monkeypatch,
+            capsys,
+            {"images": [_alpha_image(), _derivative_image()]},
+        )
+        assert {k: with_derivative[k] for k in MIRROR_KEYS} == {
+            k: without[k] for k in MIRROR_KEYS
+        }
+        assert set(with_derivative) == set(without)
+
+    def test_derivative_is_skipped_by_strategy_even_with_mirror_disposition(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Either marker keeps the entry out of the mirror (fail closed)."""
+        img = _derivative_image(disposition="mirror_only")
+        parsed = _run(tmp_path, monkeypatch, capsys, {"images": [img]})
+        assert parsed["dhi_count"] == "0"
+
+    def test_derivative_with_unknown_tier_does_not_abort_the_mirror(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        img = _derivative_image(source_tier="bogus")
+        parsed = _run(tmp_path, monkeypatch, capsys, {"images": [img]})
+        assert parsed["dhi_count"] == "0"
+
+    def test_real_catalog_mirror_matrix_excludes_the_derivative(
+        self, monkeypatch, capsys
+    ):
+        monkeypatch.setattr(build_matrix, "CATALOG_PATH", REAL_CATALOG)
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+        build_matrix.main()
+        out = capsys.readouterr().out
+        parsed = dict(line.split("=", 1) for line in out.splitlines())
+        ids = [
+            row["id"]
+            for key in ("dhi_matrix", "distroless_matrix", "vendor_matrix")
+            for row in json.loads(parsed[key])["include"]
+        ]
+        assert "postgis-17-debian13" not in ids
+        catalog = yaml.safe_load(REAL_CATALOG.read_text(encoding="utf-8"))
+        mirror_entries = [i for i in catalog["images"] if not is_custom_derivative(i)]
+        assert len(ids) == len(mirror_entries)
+        assert sorted(parsed) == sorted(MIRROR_KEYS)
+
+    def test_real_catalog_mirror_output_equals_output_without_derivatives(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The mirror output is byte-identical with and without derivative entries.
+
+        Stripping the derivative entries from the real catalog and re-running
+        must reproduce the default output exactly, so adding a derivative can
+        never change what the mirror workflow reads. (Verified once by hand
+        against the pre-derivative base commit acb76d0, whose 42-entry output
+        equals this.)
+        """
+        catalog = yaml.safe_load(REAL_CATALOG.read_text(encoding="utf-8"))
+        mirror_only = {
+            **catalog,
+            "images": [i for i in catalog["images"] if not is_custom_derivative(i)],
+        }
+        assert len(mirror_only["images"]) < len(catalog["images"])
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+
+        monkeypatch.setattr(build_matrix, "CATALOG_PATH", REAL_CATALOG)
+        build_matrix.main()
+        full_out = capsys.readouterr().out
+
+        stripped = tmp_path / "mirror-only.yaml"
+        stripped.write_text(yaml.safe_dump(mirror_only), encoding="utf-8")
+        monkeypatch.setattr(build_matrix, "CATALOG_PATH", stripped)
+        build_matrix.main()
+        assert full_out == capsys.readouterr().out
+
+
+class TestDerivativeOutput:
+    def test_flag_emits_only_the_derivative_outputs(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        parsed = _run(
+            tmp_path,
+            monkeypatch,
+            capsys,
+            {"images": [_alpha_image(), _derivative_image()]},
+            derivatives=True,
+        )
+        assert sorted(parsed) == ["derivative_count", "derivative_matrix"]
+        assert parsed["derivative_count"] == "1"
+        assert "\n" not in parsed["derivative_matrix"]
+
+    def test_row_carries_build_inputs_and_publish_gate(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        parsed = _run(
+            tmp_path,
+            monkeypatch,
+            capsys,
+            {"images": [_alpha_image(), _derivative_image()]},
+            derivatives=True,
+        )
+        rows = json.loads(parsed["derivative_matrix"])["include"]
+        assert rows == [
+            {
+                "id": "postgis-test",
+                "dockerfile": "images/postgis-test/Dockerfile",
+                "context": "images/postgis-test",
+                "base_ref": "ghcr.io/byronwilliamscpa/dhi-alpha:1",
+                "base_digest": "sha256:" + "e" * 64,
+                "ghcr_name": "postgis",
+                "ghcr_tag": "17-debian13",
+                "platform": "linux/amd64",
+                "criticality": "high",
+                "publish_enabled": False,
+            }
+        ]
+
+    def test_no_derivatives_gives_an_empty_matrix(self, tmp_path, monkeypatch, capsys):
+        parsed = _run(
+            tmp_path,
+            monkeypatch,
+            capsys,
+            {"images": [_alpha_image()]},
+            derivatives=True,
+        )
+        assert json.loads(parsed["derivative_matrix"]) == {"include": []}
+        assert parsed["derivative_count"] == "0"
+
+    def test_real_catalog_derivative_output_is_exactly_the_new_entry(
+        self, monkeypatch, capsys
+    ):
+        monkeypatch.setattr(build_matrix, "CATALOG_PATH", REAL_CATALOG)
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+        build_matrix.main(derivatives=True)
+        out = capsys.readouterr().out
+        parsed = dict(line.split("=", 1) for line in out.splitlines())
+        rows = json.loads(parsed["derivative_matrix"])["include"]
+        assert [r["id"] for r in rows] == ["postgis-17-debian13"]
+        assert rows[0]["publish_enabled"] is False
+        assert rows[0]["dockerfile"] == "images/postgis-17-debian13/Dockerfile"
+        assert (
+            rows[0]["base_ref"] == "ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13"
+        )
+        assert parsed["derivative_count"] == "1"
+
+    def test_base_id_missing_from_catalog_exits_with_message(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        with pytest.raises(SystemExit) as exc_info:
+            _run(
+                tmp_path,
+                monkeypatch,
+                capsys,
+                {"images": [_derivative_image()]},
+                derivatives=True,
+            )
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "postgis-test" in err
+        assert "dhi-alpha" in err
+
+    def test_missing_derivative_block_exits_with_message(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        img = _derivative_image()
+        del img["derivative"]
+        with pytest.raises(SystemExit) as exc_info:
+            _run(
+                tmp_path,
+                monkeypatch,
+                capsys,
+                {"images": [img]},
+                derivatives=True,
+            )
+        assert exc_info.value.code == 1
+        assert "validate_catalog_schema.py" in capsys.readouterr().err
+
+    def test_flag_is_read_from_argv_when_not_passed(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        p = tmp_path / "images.yaml"
+        p.write_text(yaml.safe_dump({"images": [_alpha_image()]}))
+        monkeypatch.setattr(build_matrix, "CATALOG_PATH", p)
+        monkeypatch.setattr(sys, "argv", ["build_matrix.py", str(p), "--derivatives"])
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+        build_matrix.main()
+        assert "derivative_matrix=" in capsys.readouterr().out
+
+    def test_flag_before_the_catalog_path_does_not_shift_it(self):
+        assert build_matrix.catalog_path_from_argv(
+            ["build_matrix.py", "--derivatives", "x.yaml"]
+        ) == Path("x.yaml")
+        assert build_matrix.catalog_path_from_argv(["build_matrix.py"]) == Path(
+            "catalog/images.yaml"
+        )

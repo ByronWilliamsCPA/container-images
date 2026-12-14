@@ -151,6 +151,40 @@ enforces a different rule set per tier (ADR-032).
 A `vendor-*` image carries upstream's CVE posture and upstream's base image. The
 mirror contributes a digest pin, a scan gate and an SBOM, not hardening.
 
+### Custom derivatives (`custom_derivative`)
+
+An entry with `image_modification.strategy: custom_derivative` is built from a
+Dockerfile in this repository (under `images/<name>/`) on top of a mirrored
+base. It is not mirrored: it has no `upstream` block, and the mirror matrix
+skips it. Instead it carries a `derivative` block (`dockerfile`, `context`,
+`base.id`, `base.digest`, `publish_enabled`) and the validator enforces that
+
+- the Dockerfile and build context exist inside the repository,
+- every `FROM` in the Dockerfile is pinned by digest,
+- the Dockerfile's runtime `FROM` is the GHCR image of the catalog entry named
+  by `base.id`, at the digest declared in `base.digest`, and
+- `base.id` is an existing mirror entry (not another derivative).
+
+`python3 scripts/build_matrix.py catalog/images.yaml --derivatives` emits the
+derivative entries as `derivative_matrix` and `derivative_count`; the default
+output (the mirror matrices) is unchanged by them. `publish_enabled: false`
+means build-only: no workflow in this repo publishes or promotes that
+image today, publishing needs an explicit owner decision and a separate
+change, and a build workflow must check the flag on every matrix row. A
+derivative is not DHI-attested content, so it is never described as a DHI
+image.
+
+`.github/workflows/build-derivative-images.yml` builds every derivative row
+into the runner's local Docker daemon, runs the image's `smoke.sh` against it,
+applies the same Trivy gate as the mirror (thresholds, `ignore_unfixed` and
+CVE exceptions from `catalog/policies.yaml`) and keeps a CycloneDX SBOM as a
+14-day workflow artifact. It runs on pull requests that touch the derivative,
+the catalog or the matrix and validator scripts, weekly (Monday 4:30 AM UTC)
+and on manual dispatch. It is build, smoke and scan only: it never pushes,
+signs or logs in to a registry, and it fails any row whose `publish_enabled`
+is `true`, because it has no publish path. Publishing and signing derivatives
+are not implemented and need an explicit owner decision.
+
 ### Scanning gates promotion
 
 The mirror resolves the upstream digest, scans **that digest** with Trivy, and

@@ -53,10 +53,22 @@ Active phases:
 | `.github/workflows/validate-catalog-schema.yml` | A0 exit gate: schema validator + pytest on every push and PR |
 | `.github/workflows/publish-approved-image.yml` | A2 reusable promotion workflow: full scanner policy pipeline |
 | `.github/workflows/supply-chain-mirror.yml` | Caller for the shared verify-then-promote trust core (RT-1 exit path) |
+| `.github/workflows/build-derivative-images.yml` | Derivative build workflow: local build, `smoke.sh`, mirror Trivy gate, SBOM artifact; never publishes or signs |
 | `docs/rt1-signing-exit.md` | RT-1 status, per-entry migration readiness, blockers, review date |
 | `.github/workflows/pr-validation.yml` | Ruff + pytest + pip-audit required PR check |
 | `.github/workflows/security-analysis.yml` | Bandit + yamllint required security gate |
 | `.github/workflows/codeql.yml` | CodeQL SAST (Python), weekly and on PR |
+
+`custom_derivative` entries (built from a Dockerfile under `images/`, not mirrored) carry a
+`derivative` block instead of `upstream`. The validator checks the Dockerfile path, that every
+`FROM` is digest pinned, and that the runtime `FROM` matches `derivative.base` (a mirror entry's
+GHCR ref plus digest). `build_matrix.py` skips them in the mirror output and emits them with
+`--derivatives`; `derivative.publish_enabled: false` means nothing may publish them yet.
+`build-derivative-images.yml` builds every derivative row on the runner, runs its `smoke.sh`,
+applies the mirror's Trivy gate and policy, and uploads an SBOM artifact. It has no push, sign,
+login, `packages` or `id-token` capability (pinned by `tests/test_build_derivative_workflow.py`)
+and fails any row with `publish_enabled: true`. Publishing or signing derivatives needs an
+explicit owner decision first.
 
 The Python scripts are glue code only. Keep them small and focused; they are not
 application logic.

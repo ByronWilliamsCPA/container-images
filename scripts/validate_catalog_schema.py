@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:
@@ -25,7 +25,12 @@ except ImportError:
     )
     sys.exit(2)
 
+from dockerfile_pins import external_base_ref, split_digest, unpinned_from_refs
+
 CATALOG_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("catalog/images.yaml")
+# Derivative paths in the catalog are relative to the repository root, which is
+# the parent of scripts/, never the current directory or the catalog's location.
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_TOP_LEVEL = {"apiVersion", "images"}
 REQUIRED_IMAGE_FIELDS = {
@@ -61,6 +66,19 @@ ALLOWED_STRATEGIES = {
 REQUIRED_UPSTREAM_FIELDS = {"registry", "name", "tag"}
 REQUIRED_GHCR_FIELDS = {"name", "tag"}
 REQUIRED_PLATFORM_FIELDS = {"default", "supported"}
+
+# custom_derivative entries are built from a Dockerfile in this repo, not
+# mirrored from an upstream registry, so they carry a `derivative` block instead
+# of `upstream`. The mirror pipeline never reads these entries.
+DERIVATIVE_STRATEGY = "custom_derivative"
+REQUIRED_DERIVATIVE_FIELDS = {"dockerfile", "context", "base", "publish_enabled"}
+REQUIRED_DERIVATIVE_BASE_FIELDS = {"id", "digest"}
+GHCR_NAMESPACE = "ghcr.io/byronwilliamscpa"
+# build-derivative-images.yml shape-checks the same id and platform before it
+# builds a derivative, so a value it would reject fails here first. The runner
+# is amd64 with no QEMU, so amd64 is the only platform a derivative can be
+# built and smoke-tested on.
+DERIVATIVE_PLATFORM = "linux/amd64"
 
 # RT-2: only these registries may feed the mirror, and each source tier has
 # exactly one. Anything else (a typo, a look-alike, an attacker-controlled
@@ -129,6 +147,10 @@ _DOCKER_HUB_NAME_RE = re.compile(
 )
 # Manifest/index digest.
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+# A derivative id becomes a local image tag, a file name and a workflow matrix
+# value. Same pattern as the "Check build inputs" step in
+# build-derivative-images.yml; matched with fullmatch, so a newline cannot pass.
+_DERIVATIVE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 
 
 def _matches(pattern: re.Pattern[str], value: Any) -> bool:
@@ -403,15 +425,247 @@ def _validate_platform_compatibility(img: dict[str, Any], img_id: str) -> list[s
     return errors
 
 
+def _is_custom_derivative(img: dict[str, Any]) -> bool:
+    """True when either the strategy or the disposition says custom_derivative.
+
+    Either marker alone selects the derivative rules (and keeps the entry out
+    of the mirror matrix); _validate_derivative then requires both to agree.
+    """
+    mod = img.get("image_modification")
+    strategy = mod.get("strategy") if isinstance(mod, dict) else None
+    return DERIVATIVE_STRATEGY in (strategy, img.get("disposition"))
+
+
+def _repo_relative_path(
+    value: Any, field: str, repo_root: Path, img_id: str
+) -> tuple[Path | None, list[str]]:
+    """Resolve a catalog path against the repo root, refusing any escape.
+
+    Returns (absolute path, errors). The path must be a non-empty relative
+    string that stays inside the repository after normalisation, so a catalog
+    edit cannot point the build at a file outside the checkout.
+    """
+    posix = PurePosixPath(value) if isinstance(value, str) and value else None
+    if posix is None or posix.is_absolute() or ".." in posix.parts:
+        return None, [
+            error(
+                f"derivative.{field} {value!r} must be a relative path inside the repo",
+                img_id,
+            )
+        ]
+    resolved = (repo_root / posix).resolve()
+    if not resolved.is_relative_to(repo_root.resolve()):
+        return None, [
+            error(f"derivative.{field} {value!r} resolves outside the repo", img_id)
+        ]
+    return resolved, []
+
+
+def _validate_derivative_paths(
+    derivative: dict[str, Any], img_id: str, repo_root: Path
+) -> tuple[Path | None, list[str]]:
+    """Check derivative.dockerfile and derivative.context; return the Dockerfile."""
+    dockerfile, errors = _repo_relative_path(
+        derivative.get("dockerfile"), "dockerfile", repo_root, img_id
+    )
+    context, context_errors = _repo_relative_path(
+        derivative.get("context"), "context", repo_root, img_id
+    )
+    errors.extend(context_errors)
+    if context is not None and not context.is_dir():
+        errors.append(
+            error(
+                f"derivative.context {derivative.get('context')!r} does not exist "
+                "as a directory in the repo",
+                img_id,
+            )
+        )
+    if dockerfile is None:
+        return None, errors
+    if not dockerfile.is_file():
+        errors.append(
+            error(
+                f"derivative.dockerfile {derivative.get('dockerfile')!r} does not "
+                "exist in the repo",
+                img_id,
+            )
+        )
+        return None, errors
+    if context is not None and not dockerfile.is_relative_to(context):
+        errors.append(
+            error(
+                f"derivative.dockerfile {derivative.get('dockerfile')!r} must sit "
+                "inside derivative.context",
+                img_id,
+            )
+        )
+    return dockerfile, errors
+
+
+def _mirror_ref(mirror: dict[str, Any]) -> str | None:
+    """The GHCR reference (name:tag) a mirror entry publishes, if well formed."""
+    ghcr = mirror.get("ghcr")
+    if not isinstance(ghcr, dict):
+        return None
+    name, tag = ghcr.get("name"), ghcr.get("tag")
+    if not isinstance(name, str) or not isinstance(tag, (str, int, float)):
+        return None
+    return f"{GHCR_NAMESPACE}/{name}:{tag}"
+
+
+def _validate_derivative_base(
+    derivative: dict[str, Any],
+    dockerfile: Path | None,
+    img_id: str,
+    mirror_ids: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Check the declared base: a mirror entry, matching the Dockerfile's FROM."""
+    base = derivative.get("base")
+    if not isinstance(base, dict):
+        return [error("derivative.base must be a mapping", img_id)]
+    errors = [
+        error(f"derivative.base missing required field: {field!r}", img_id)
+        for field in sorted(REQUIRED_DERIVATIVE_BASE_FIELDS - set(base.keys()))
+    ]
+    base_id, digest = base.get("id"), base.get("digest")
+    if digest is not None and not _matches(_DIGEST_RE, digest):
+        errors.append(
+            error(f"derivative.base.digest {digest!r} must be sha256:<64 hex>", img_id)
+        )
+
+    mirror = mirror_ids.get(base_id) if isinstance(base_id, str) else None
+    if base_id is not None and mirror is None:
+        errors.append(
+            error(
+                f"derivative.base.id {base_id!r} is not in the catalog as a mirror "
+                "entry (a derivative cannot be the base of another derivative)",
+                img_id,
+            )
+        )
+    if mirror is None or dockerfile is None:
+        return errors
+
+    # #ASSUME: the Dockerfile's runtime base is the mirrored image published at
+    #   the base entry's ghcr name:tag, pinned to the digest declared here.
+    # #VERIFY: `crane digest <base ref>` equals derivative.base.digest and
+    #   catalog/approved-lock.yaml for that entry; bump all three together.
+    runtime = external_base_ref(dockerfile.read_text(encoding="utf-8"))
+    if runtime is None:
+        return [*errors, error("Dockerfile has no FROM instruction", img_id)]
+    runtime_image, runtime_digest = split_digest(runtime)
+    expected_image = _mirror_ref(mirror)
+    if expected_image is not None and runtime_image != expected_image:
+        errors.append(
+            error(
+                f"Dockerfile runtime base image {runtime_image!r} does not match "
+                f"the base entry's ref {expected_image!r}",
+                img_id,
+            )
+        )
+    if runtime_digest is not None and runtime_digest != digest:
+        errors.append(
+            error(
+                f"Dockerfile runtime base digest {runtime_digest} does not match "
+                f"derivative.base digest {digest}",
+                img_id,
+            )
+        )
+    return errors
+
+
+def _validate_derivative(
+    img: dict[str, Any],
+    img_id: str,
+    mirror_ids: dict[str, dict[str, Any]],
+    repo_root: Path,
+) -> list[str]:
+    """Validate a custom_derivative entry: its derivative block and Dockerfile."""
+    errors: list[str] = []
+    mod = img.get("image_modification")
+    if not isinstance(mod, dict) or mod.get("strategy") != DERIVATIVE_STRATEGY:
+        errors.append(
+            error(
+                f"image_modification.strategy must be {DERIVATIVE_STRATEGY!r} "
+                "when disposition is custom_derivative",
+                img_id,
+            )
+        )
+    if img.get("disposition") != DERIVATIVE_STRATEGY:
+        errors.append(
+            error(
+                f"disposition must be {DERIVATIVE_STRATEGY!r} when "
+                "image_modification.strategy is custom_derivative",
+                img_id,
+            )
+        )
+
+    if not _matches(_DERIVATIVE_ID_RE, img.get("id")):
+        errors.append(
+            error(
+                f"derivative id {img.get('id')!r} must match "
+                f"{_DERIVATIVE_ID_RE.pattern} (lowercase, at most 64 characters)",
+                img_id,
+            )
+        )
+    plat = img.get("platform_compatibility")
+    if isinstance(plat, dict) and plat.get("default") != DERIVATIVE_PLATFORM:
+        errors.append(
+            error(
+                f"derivative platform_compatibility.default {plat.get('default')!r} "
+                f"must be {DERIVATIVE_PLATFORM!r}: the build runner is amd64 only",
+                img_id,
+            )
+        )
+
+    if "derivative" not in img:
+        return [*errors, error("derivative block is required", img_id)]
+    derivative = img["derivative"]
+    if not isinstance(derivative, dict):
+        return [*errors, error("derivative must be a mapping", img_id)]
+    errors.extend(
+        error(f"derivative missing required field: {field!r}", img_id)
+        for field in sorted(REQUIRED_DERIVATIVE_FIELDS - set(derivative.keys()))
+    )
+    if "publish_enabled" in derivative and not isinstance(
+        derivative["publish_enabled"], bool
+    ):
+        errors.append(
+            error("derivative.publish_enabled must be a boolean (true/false)", img_id)
+        )
+
+    dockerfile, path_errors = _validate_derivative_paths(derivative, img_id, repo_root)
+    errors.extend(path_errors)
+    if dockerfile is not None:
+        text = dockerfile.read_text(encoding="utf-8")
+        errors.extend(
+            error(f"Dockerfile FROM {ref!r} is not pinned by digest", img_id)
+            for ref in unpinned_from_refs(text)
+        )
+    if "base" in derivative:
+        errors.extend(
+            _validate_derivative_base(derivative, dockerfile, img_id, mirror_ids)
+        )
+    return errors
+
+
 def _validate_single_image(
-    img: dict[str, Any], i: int, seen_ids: set[str], seen_ghcr_refs: set[str]
+    img: dict[str, Any],
+    i: int,
+    seen_ids: set[str],
+    seen_ghcr_refs: set[str],
+    mirror_ids: dict[str, dict[str, Any]],
+    repo_root: Path,
 ) -> list[str]:
     """Validate one image entry, accumulating all errors for it."""
     img_id = img.get("id", f"<index:{i}>")
+    derivative = _is_custom_derivative(img)
 
+    required = (
+        REQUIRED_IMAGE_FIELDS - {"upstream"} if derivative else REQUIRED_IMAGE_FIELDS
+    )
     errors = [
         error(f"missing required field: {field!r}", img_id)
-        for field in sorted(REQUIRED_IMAGE_FIELDS - set(img.keys()))
+        for field in sorted(required - set(img.keys()))
     ]
 
     if str(img_id) in seen_ids:
@@ -430,14 +684,20 @@ def _validate_single_image(
     )
     errors.extend(_validate_enum_field(img, "disposition", ALLOWED_DISPOSITION, img_id))
     errors.extend(_validate_image_modification(img, img_id))
-    errors.extend(_validate_upstream(img, img_id))
+    if derivative:
+        errors.extend(_validate_derivative(img, img_id, mirror_ids, repo_root))
+    else:
+        errors.extend(_validate_upstream(img, img_id))
     errors.extend(_validate_ghcr(img, img_id, seen_ghcr_refs))
     errors.extend(_validate_platform_compatibility(img, img_id))
     return errors
 
 
-def validate(catalog: dict[str, Any]) -> list[str]:
-    """Validate a parsed catalog mapping, returning all error messages."""
+def validate(catalog: dict[str, Any], repo_root: Path = REPO_ROOT) -> list[str]:
+    """Validate a parsed catalog mapping, returning all error messages.
+
+    repo_root is where custom_derivative Dockerfile and context paths resolve.
+    """
     errors = _validate_top_level(catalog)
 
     if "images" not in catalog:
@@ -450,12 +710,24 @@ def validate(catalog: dict[str, Any]) -> list[str]:
 
     seen_ids: set[str] = set()
     seen_ghcr_refs: set[str] = set()
+    # Only mirror entries can be a derivative's base.
+    mirror_ids = {
+        img["id"]: img
+        for img in images
+        if isinstance(img, dict)
+        and isinstance(img.get("id"), str)
+        and not _is_custom_derivative(img)
+    }
 
     for i, img in enumerate(images):
         if not isinstance(img, dict):
             errors.append(error(f"entry at index {i} is not a mapping"))
             continue
-        errors.extend(_validate_single_image(img, i, seen_ids, seen_ghcr_refs))
+        errors.extend(
+            _validate_single_image(
+                img, i, seen_ids, seen_ghcr_refs, mirror_ids, repo_root
+            )
+        )
 
     return errors
 

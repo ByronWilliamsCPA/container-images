@@ -730,3 +730,311 @@ class TestMain:
             validate_catalog_schema.main()
         assert exc_info.value.code == 1
         assert "FAIL" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------
+# custom_derivative entries (A3): Dockerfile, FROM pins, base digest, base entry
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).parent.parent
+BASE_DIGEST = "sha256:" + "e" * 64
+DERIVATIVE_DOCKERFILE = "images/derived/Dockerfile"
+
+
+def derivative_dockerfile(
+    base_digest: str | None = BASE_DIGEST,
+    base_repo: str = "ghcr.io/byronwilliamscpa/dhi-test:1-debian13",
+) -> str:
+    """A three-stage Dockerfile shaped like the PostGIS one (alias chain)."""
+    pin = f"@{base_digest}" if base_digest else ""
+    return (
+        f"FROM {base_repo}{pin} AS runtime-base\n"
+        f"FROM debian:trixie-slim@sha256:{'f' * 64} AS builder\n"
+        "FROM runtime-base\n"
+    )
+
+
+def derivative_image(**overrides) -> dict:
+    """A valid custom_derivative entry whose base is the minimal_image mirror."""
+    base = minimal_image(
+        id="derived-test",
+        disposition="custom_derivative",
+        image_modification={"strategy": "custom_derivative"},
+        ghcr={"name": "derived-test", "tag": "1-debian13"},
+        derivative={
+            "dockerfile": DERIVATIVE_DOCKERFILE,
+            "context": "images/derived",
+            "base": {"id": "dhi-test-image", "digest": BASE_DIGEST},
+            "publish_enabled": False,
+        },
+    )
+    del base["upstream"]
+    base.update(overrides)
+    return base
+
+
+def mirror_base_image() -> dict:
+    """The mirror entry the derivative's base resolves to."""
+    return minimal_image(ghcr={"name": "dhi-test", "tag": "1-debian13"})
+
+
+def derivative_repo(tmp_path: Path, dockerfile: str | None = None) -> Path:
+    """A throwaway repo root holding the derivative's Dockerfile."""
+    path = tmp_path / DERIVATIVE_DOCKERFILE
+    path.parent.mkdir(parents=True)
+    path.write_text(dockerfile if dockerfile is not None else derivative_dockerfile())
+    return tmp_path
+
+
+def validate_derivative(root: Path, img: dict, *others: dict) -> list[str]:
+    catalog = minimal_catalog(mirror_base_image(), img, *others)
+    return validate(catalog, repo_root=root)
+
+
+class TestCustomDerivative:
+    def test_valid_derivative_entry_passes(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        assert validate_derivative(root, derivative_image()) == []
+
+    def test_upstream_block_is_not_required(self, tmp_path):
+        """A derivative is built, not mirrored: there is no upstream to copy."""
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        assert "upstream" not in img
+        assert not any("upstream" in e for e in validate_derivative(root, img))
+
+    def test_other_strategies_still_require_upstream(self):
+        img = minimal_image()
+        del img["upstream"]
+        errors = validate(minimal_catalog(img))
+        assert any("missing required field: 'upstream'" in e for e in errors)
+
+    def test_derivative_block_is_required(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        del img["derivative"]
+        errors = validate_derivative(root, img)
+        assert any("derivative" in e and "required" in e for e in errors)
+
+    def test_derivative_block_must_be_a_mapping(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        errors = validate_derivative(root, derivative_image(derivative=["x"]))
+        assert any("derivative must be a mapping" in e for e in errors)
+
+    @pytest.mark.parametrize(
+        "field", ["dockerfile", "context", "base", "publish_enabled"]
+    )
+    def test_missing_derivative_field_is_reported(self, tmp_path, field):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        del img["derivative"][field]
+        errors = validate_derivative(root, img)
+        assert any(f"derivative missing required field: {field!r}" in e for e in errors)
+
+    def test_strategy_and_disposition_must_agree(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image(disposition="mirror_only")
+        errors = validate_derivative(root, img)
+        assert any("disposition" in e and "custom_derivative" in e for e in errors)
+
+    def test_disposition_alone_also_triggers_derivative_rules(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image(image_modification={"strategy": "mirror_only"})
+        errors = validate_derivative(root, img)
+        assert any("strategy" in e and "custom_derivative" in e for e in errors)
+
+    def test_publish_enabled_must_be_boolean(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["publish_enabled"] = "false"
+        errors = validate_derivative(root, img)
+        assert any("publish_enabled" in e and "boolean" in e for e in errors)
+
+    # -- rule: the id has the shape the build workflow accepts -------------
+
+    @pytest.mark.parametrize(
+        "bad_id",
+        [
+            "Derived",
+            "-derived",
+            "derived test",
+            "derived/x",
+            "derived\nsbom_file=x",
+            "derived\n",
+            "a" * 65,
+            "",
+        ],
+    )
+    def test_derivative_id_shape_is_enforced(self, tmp_path, bad_id):
+        root = derivative_repo(tmp_path)
+        img = derivative_image(id=bad_id)
+        errors = validate_derivative(root, img)
+        assert any("derivative id" in e and "must match" in e for e in errors)
+
+    @pytest.mark.parametrize("good_id", ["a", "derived-test", "pg.17_x", "a" * 64])
+    def test_derivative_id_accepts_the_workflow_shape(self, tmp_path, good_id):
+        root = derivative_repo(tmp_path)
+        errors = validate_derivative(root, derivative_image(id=good_id))
+        assert not any("derivative id" in e for e in errors)
+
+    def test_derivative_id_must_be_a_string(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        errors = validate_derivative(root, derivative_image(id=17))
+        assert any("derivative id" in e and "must match" in e for e in errors)
+
+    # -- rule: only the platform the amd64 runner can build ----------------
+
+    @pytest.mark.parametrize("platform", ["linux/arm64", "linux/arm/v7", "amd64", ""])
+    def test_derivative_platform_must_be_amd64(self, tmp_path, platform):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["platform_compatibility"] = {
+            "default": platform,
+            "supported": ["linux/amd64"],
+        }
+        errors = validate_derivative(root, img)
+        assert any(
+            "platform_compatibility.default" in e and "amd64" in e for e in errors
+        )
+
+    def test_amd64_derivative_platform_passes(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        assert validate_derivative(root, derivative_image()) == []
+
+    # -- rule: the Dockerfile exists in the repo ---------------------------
+
+    def test_missing_dockerfile_is_reported(self, tmp_path):
+        errors = validate_derivative(tmp_path, derivative_image())
+        assert any("Dockerfile" in e and "does not exist" in e for e in errors)
+
+    @pytest.mark.parametrize(
+        "bad_path",
+        ["/etc/passwd", "../outside/Dockerfile", "images/../../x/Dockerfile"],
+    )
+    def test_dockerfile_path_cannot_escape_the_repo(self, tmp_path, bad_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["dockerfile"] = bad_path
+        errors = validate_derivative(root, img)
+        assert any("dockerfile" in e and "repo" in e for e in errors)
+
+    def test_dockerfile_must_sit_inside_the_build_context(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["context"] = "images/other"
+        errors = validate_derivative(root, img)
+        assert any("inside derivative.context" in e for e in errors)
+
+    def test_missing_context_directory_is_reported(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["context"] = "images/nowhere"
+        errors = validate_derivative(root, img)
+        assert any("derivative.context" in e and "does not exist" in e for e in errors)
+
+    # -- rule: every FROM is digest pinned ---------------------------------
+
+    def test_unpinned_from_is_reported(self, tmp_path):
+        text = derivative_dockerfile() + "FROM debian:trixie-slim AS extra\n"
+        root = derivative_repo(tmp_path, text)
+        errors = validate_derivative(root, derivative_image())
+        assert any(
+            "not pinned by digest" in e and "debian:trixie-slim" in e for e in errors
+        )
+
+    def test_unpinned_runtime_base_is_reported(self, tmp_path):
+        root = derivative_repo(tmp_path, derivative_dockerfile(base_digest=None))
+        errors = validate_derivative(root, derivative_image())
+        assert any("not pinned by digest" in e for e in errors)
+
+    # -- rule: declared base digest matches the Dockerfile runtime FROM ----
+
+    def test_base_digest_mismatch_is_reported(self, tmp_path):
+        other = "sha256:" + "9" * 64
+        root = derivative_repo(tmp_path, derivative_dockerfile(base_digest=other))
+        errors = validate_derivative(root, derivative_image())
+        assert any(
+            "base digest" in e and other in e and BASE_DIGEST in e for e in errors
+        )
+
+    def test_base_repository_mismatch_is_reported(self, tmp_path):
+        text = derivative_dockerfile(
+            base_repo="ghcr.io/byronwilliamscpa/dhi-other:1-debian13"
+        )
+        root = derivative_repo(tmp_path, text)
+        errors = validate_derivative(root, derivative_image())
+        assert any("base image" in e and "dhi-test:1-debian13" in e for e in errors)
+
+    def test_declared_base_digest_must_be_well_formed(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["base"]["digest"] = "sha256:abc"
+        errors = validate_derivative(root, img)
+        assert any(
+            "derivative.base.digest" in e and "sha256:<64 hex>" in e for e in errors
+        )
+
+    def test_dockerfile_without_from_is_reported(self, tmp_path):
+        root = derivative_repo(tmp_path, "RUN true\n")
+        errors = validate_derivative(root, derivative_image())
+        assert any("no FROM" in e for e in errors)
+
+    # -- rule: base resolves to an existing mirror entry -------------------
+
+    def test_base_not_in_catalog_is_reported(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        img = derivative_image()
+        img["derivative"]["base"]["id"] = "dhi-missing"
+        errors = validate_derivative(root, img)
+        assert any("dhi-missing" in e and "not in the catalog" in e for e in errors)
+
+    def test_base_must_be_a_mirror_entry_not_another_derivative(self, tmp_path):
+        root = derivative_repo(tmp_path)
+        second = derivative_image(
+            id="derived-second", ghcr={"name": "derived-second", "tag": "1"}
+        )
+        second["derivative"]["base"]["id"] = "derived-test"
+        errors = validate_derivative(root, derivative_image(), second)
+        assert any("derived-second" in e and "mirror" in e for e in errors)
+
+    # -- the rules are scoped to derivative entries ------------------------
+
+    def test_mirror_entries_are_not_subject_to_dockerfile_rules(self):
+        assert validate(minimal_catalog(minimal_image())) == []
+
+    def test_main_validates_against_the_script_repo_root(self, monkeypatch, capsys):
+        """The CLI resolves derivative paths against this repo, not the cwd."""
+        monkeypatch.chdir("/")
+        monkeypatch.setattr(
+            validate_catalog_schema,
+            "CATALOG_PATH",
+            REPO_ROOT / "catalog" / "images.yaml",
+        )
+        validate_catalog_schema.main()
+        assert "PASS" in capsys.readouterr().out
+
+
+class TestShippedDerivativeEntry:
+    """The real catalog's derivative entry, checked against the real files."""
+
+    @staticmethod
+    def _catalog() -> dict:
+        with (REPO_ROOT / "catalog" / "images.yaml").open() as fh:
+            return yaml.safe_load(fh)
+
+    def test_real_catalog_validates(self):
+        assert validate(self._catalog()) == []
+
+    def test_exactly_one_derivative_entry_is_not_yet_published(self):
+        derivatives = [
+            i
+            for i in self._catalog()["images"]
+            if i["image_modification"]["strategy"] == "custom_derivative"
+        ]
+        assert [i["id"] for i in derivatives] == ["postgis-17-debian13"]
+        entry = derivatives[0]
+        assert entry["derivative"]["publish_enabled"] is False
+        assert entry["derivative"]["dockerfile"] == (
+            "images/postgis-17-debian13/Dockerfile"
+        )
+        assert entry["derivative"]["base"]["id"] == "dhi-postgres-17"

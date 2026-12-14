@@ -196,6 +196,23 @@ class TestParseCatalog:
         entries = parse_catalog(path)
         assert entries[0]["pin"] is None
 
+    def test_custom_derivative_entries_are_not_checked(self, tmp_path: Path):
+        """A built derivative has no upstream and is not mirrored.
+
+        Reporting it would raise a permanent false MISSING (it is not published
+        until the A3 build workflow exists) and crash on the absent upstream.
+        """
+        path = tmp_path / "images.yaml"
+        derivative = (
+            "  - id: postgis-test\n"
+            "    disposition: custom_derivative\n"
+            "    image_modification: {strategy: custom_derivative}\n"
+            '    ghcr: {name: postgis, tag: "17-debian13"}\n'
+        )
+        path.write_text(CATALOG + derivative)
+        entries = parse_catalog(path)
+        assert [e["id"] for e in entries] == ["dhi-python-314", "distroless-static"]
+
 
 # ---------------------------------------------------------------------------
 # check_pins: an unread pin still rots, and a rotted pin misleads
