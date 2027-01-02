@@ -16,7 +16,7 @@
 # #VERIFY: `crane digest ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13`
 #   and compare with catalog/approved-lock.yaml before bumping; keep the
 #   org.opencontainers.image.base.digest label below in step.
-FROM ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13@sha256:bfc03d78fae7f3821714407687d3f3a9ef5437f1f165324c3a2304dc6d610eb4 AS runtime-base
+FROM ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13@sha256:59b4e5ba0132825a350c77b2196be66200e12fdb72e3398c7504b1c7254ef178 AS runtime-base
 
 # #ASSUME: no hardened Debian trixie builder is mirrored under
 #   ghcr.io/byronwilliamscpa/ (catalog/images.yaml has only language-specific
@@ -25,7 +25,7 @@ FROM ghcr.io/byronwilliamscpa/dhi-postgres:17-debian13@sha256:bfc03d78fae7f38217
 #   this stage runs at runtime except the files collect-postgis.sh stages.
 # #VERIFY: re-check the catalog for a mirrored trixie builder on each digest
 #   bump; `crane digest debian:trixie-slim` to refresh the pin.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS builder
 ENV DEBIAN_FRONTEND=noninteractive
 COPY --from=runtime-base /var/lib/dpkg/status.d /runtime-status.d
 # #ASSUME: Debian trixie's postgresql-17-postgis-3 stays on PostGIS 3.5.x and
